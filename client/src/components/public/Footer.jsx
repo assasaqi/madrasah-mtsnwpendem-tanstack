@@ -13,7 +13,6 @@ const TAUTAN = [
 const LAYANAN = [
   { label: 'Pusat unduhan', to: '/unduhan' },
   { label: 'Tanya jawab (FAQ)', to: '/faq' },
-  { label: 'Portal akun SPMB', to: '/spmb/login' },
   { label: 'Masuk pengelola', to: '/login' }
 ];
 
@@ -158,9 +157,6 @@ export default function Footer() {
           <p>
             © {tahun} {namaSekolah}. Seluruh hak cipta dilindungi.
           </p>
-          <Link to="/spmb/login" className="font-medium text-ink/70 hover:text-brand">
-            Portal SPMB
-          </Link>
         </div>
       </div>
     </footer>

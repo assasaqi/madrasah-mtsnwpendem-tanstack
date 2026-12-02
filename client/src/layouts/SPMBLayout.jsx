@@ -8,10 +8,10 @@ export default function SPMBLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-canvas font-sans text-ink">
+    <div className="flex min-h-[100dvh] bg-canvas font-sans text-ink">
       <SPMBSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+      <div className="flex min-h-[100dvh] min-w-0 flex-1 flex-col">
         <SPMBTopbar setSidebarOpen={setSidebarOpen} />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">

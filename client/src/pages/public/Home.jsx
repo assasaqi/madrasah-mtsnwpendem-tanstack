@@ -9,20 +9,6 @@ import NewsCard from '../../components/public/NewsCard';
 import AnnouncementCard from '../../components/public/AnnouncementCard';
 import { Alert } from '../../components/ui';
 
-// Memecah tagline menjadi dua baris; utamakan jeda pada koma terdekat dari tengah,
-// selain itu potong pada spasi yang paling mendekati tengah kalimat
-function bagiDuaBaris(teks) {
-  if (!teks) return [];
-  const tengah = teks.length / 2;
-
-  const posisiKoma = [...teks.matchAll(/,\s*/g)].map((m) => m.index + 1);
-  const kandidat = posisiKoma.length ? posisiKoma : [...teks.matchAll(/\s+/g)].map((m) => m.index);
-  if (!kandidat.length) return [teks];
-
-  const potong = kandidat.reduce((a, b) => (Math.abs(b - tengah) < Math.abs(a - tengah) ? b : a));
-  return [teks.slice(0, potong).trim(), teks.slice(potong).trim()].filter(Boolean);
-}
-
 // Menampilkan beranda publik dengan konten yang seluruhnya berasal dari basis data
 export default function Home() {
   const { profil: profilCache } = useSchoolProfile();
@@ -62,37 +48,34 @@ export default function Home() {
 
   const namaSekolah = profil?.namaSekolah || 'Madrasah';
   const banner = profil?.banner ? getFileUrl(profil.banner) : '';
-  const tagline = String(profil?.tagline || '').trim() || 'Info data belum tersedia';
-  const barisTagline = bagiDuaBaris(tagline);
   const rdmUrl = profil?.rdmUrl || 'https://rdm-mtsnwpendem.rasmantech.web.id/';
 
   const kontenBanner = (
     <div className="absolute inset-0 flex items-center">
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-        {tagline && (
-          <h1 className="max-w-[92%] sm:max-w-2xl text-[22px] sm:text-[28px] md:text-[36px] lg:text-[42px] font-extrabold leading-[1.15] tracking-[-0.02em] text-white [filter:drop-shadow(0_2px_6px_rgba(0,0,0,0.45))]">
-            {barisTagline.map((baris, index) => (
-              <span key={index} className="block">
-                {baris}
-              </span>
-            ))}
-          </h1>
-        )}
+        <h1 className="sr-only">{namaSekolah}</h1>
 
-        <div className={`${tagline ? 'mt-4 sm:mt-5' : ''} flex flex-wrap items-center gap-2 sm:gap-2.5`}>
+        <div className="inline-flex flex-col items-stretch gap-3.5 sm:gap-4">
           <a
             href={rdmUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-brand px-3.5 py-2 sm:px-4 sm:py-2 text-[12px] sm:text-[12.5px] font-semibold text-white shadow-md transition-all duration-150 hover:bg-[#065f46] active:scale-[0.97]"
+            className="inline-flex items-center justify-between gap-2 whitespace-nowrap rounded-md bg-brand px-3.5 py-2 sm:px-4 sm:py-2 lg:min-w-[230px] lg:rounded-lg lg:px-6 lg:py-3.5 text-[12px] sm:text-[12.5px] lg:text-[15px] font-semibold text-white shadow-md transition-all duration-150 hover:bg-[#065f46] active:scale-[0.97]"
           >
-            Rapor Digital (RDM) <ExternalLink size={13} />
+            <span>Rapor Digital (RDM)</span>
+            <ExternalLink className="h-[13px] w-[13px] lg:h-4 lg:w-4 shrink-0" />
           </a>
           <Link
-            to="/profil"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-white/40 bg-white/10 px-3.5 py-2 sm:px-4 sm:py-2 text-[12px] sm:text-[12.5px] font-semibold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 active:scale-[0.97]"
+            to="/spmb"
+            className="inline-flex items-center justify-start gap-1.5 whitespace-nowrap rounded-md border border-white/40 bg-white/10 px-3.5 py-2 sm:px-4 sm:py-2 lg:min-w-[230px] lg:rounded-lg lg:px-6 lg:py-3.5 text-[12px] sm:text-[12.5px] lg:text-[15px] font-semibold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 active:scale-[0.97]"
           >
-            Profil Madrasah
+            SPMB
+          </Link>
+          <Link
+            to="/login"
+            className="inline-flex items-center justify-start gap-1.5 whitespace-nowrap rounded-md border border-white/40 bg-white/10 px-3.5 py-2 sm:px-4 sm:py-2 lg:min-w-[230px] lg:rounded-lg lg:px-6 lg:py-3.5 text-[12px] sm:text-[12.5px] lg:text-[15px] font-semibold text-white backdrop-blur-sm transition-all duration-150 hover:bg-white/20 active:scale-[0.97]"
+          >
+            Portal Pengelola
           </Link>
         </div>
       </div>

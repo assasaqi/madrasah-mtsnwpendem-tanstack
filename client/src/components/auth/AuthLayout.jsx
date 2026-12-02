@@ -23,7 +23,7 @@ export default function AuthLayout({
   ].filter(Boolean);
 
   return (
-    <div className="min-h-screen bg-canvas font-sans text-ink lg:grid lg:grid-cols-2">
+    <div className="min-h-[100dvh] bg-canvas font-sans text-ink lg:grid lg:grid-cols-2">
       <aside className="hidden flex-col justify-between bg-[#0f172a] px-10 py-12 text-slate-200 lg:flex xl:px-16">
         <div className="flex items-center gap-3">
           {logo ? (
@@ -78,7 +78,7 @@ export default function AuthLayout({
         </div>
       </aside>
 
-      <main className="flex min-h-screen flex-col justify-center px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
+      <main className="flex min-h-[100dvh] flex-col justify-center px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
         <div className="mx-auto w-full max-w-[368px]">
           <div className="mb-8 flex items-center justify-between gap-3 lg:hidden">
             <div className="flex min-w-0 items-center gap-2.5">

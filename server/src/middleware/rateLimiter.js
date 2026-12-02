@@ -19,4 +19,13 @@ const apiLimiter = rateLimit({
   legacyHeaders: false
 });
 
-module.exports = { authLimiter, apiLimiter };
+// Membatasi pengiriman formulir kontak publik agar terhindar dari spam
+const contactLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.NODE_ENV === 'development' ? 100 : 10,
+  message: { success: false, message: 'Terlalu banyak pengiriman pesan. Silakan coba lagi beberapa saat lagi.' },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+module.exports = { authLimiter, apiLimiter, contactLimiter };

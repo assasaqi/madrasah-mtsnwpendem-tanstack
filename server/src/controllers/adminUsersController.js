@@ -30,8 +30,8 @@ const staffSelect = {
 };
 
 // Memastikan masih ada minimal satu Admin Utama aktif di sistem
-const ensureOtherActiveAdminExists = async (excludeId) => {
-  const count = await prisma.user.count({
+const ensureOtherActiveAdminExists = async (excludeId, db = prisma) => {
+  const count = await db.user.count({
     where: {
       role: 'ADMIN',
       isActive: true,
@@ -91,35 +91,37 @@ exports.updateStaff = catchAsync(async (req, res) => {
   const parsed = updateStaffSchema.safeParse(req.body || {});
   if (!parsed.success) throw new AppError(parsed.error.issues[0].message, 400);
 
-  const target = await prisma.user.findUnique({ where: { id } });
-  if (!target || !STAFF_ROLES.includes(target.role)) {
-    throw new AppError('Data pengelola tidak ditemukan.', 404);
-  }
-
   const { nama, role, isActive } = parsed.data;
   const isSelf = id === req.user?.id;
 
-  if (isSelf && (role !== undefined && role !== target.role || isActive === false)) {
-    throw new AppError('Anda tidak dapat mengubah peran atau menonaktifkan akun sendiri.', 400);
-  }
+  const updated = await prisma.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({ where: { id } });
+    if (!target || !STAFF_ROLES.includes(target.role)) {
+      throw new AppError('Data pengelola tidak ditemukan.', 404);
+    }
 
-  const removingAdminPower =
-    target.role === 'ADMIN' &&
-    target.isActive &&
-    ((role !== undefined && role !== 'ADMIN') || isActive === false);
+    if (isSelf && ((role !== undefined && role !== target.role) || isActive === false)) {
+      throw new AppError('Anda tidak dapat mengubah peran atau menonaktifkan akun sendiri.', 400);
+    }
 
-  if (removingAdminPower) {
-    await ensureOtherActiveAdminExists(id);
-  }
+    const removingAdminPower =
+      target.role === 'ADMIN' &&
+      target.isActive &&
+      ((role !== undefined && role !== 'ADMIN') || isActive === false);
 
-  const updated = await prisma.user.update({
-    where: { id },
-    data: {
-      ...(nama !== undefined && { nama }),
-      ...(role !== undefined && { role }),
-      ...(isActive !== undefined && { isActive })
-    },
-    select: staffSelect
+    if (removingAdminPower) {
+      await ensureOtherActiveAdminExists(id, tx);
+    }
+
+    return tx.user.update({
+      where: { id },
+      data: {
+        ...(nama !== undefined && { nama }),
+        ...(role !== undefined && { role }),
+        ...(isActive !== undefined && { isActive })
+      },
+      select: staffSelect
+    });
   });
 
   res.status(200).json({
@@ -136,15 +138,18 @@ exports.deleteStaff = catchAsync(async (req, res) => {
     throw new AppError('Anda tidak dapat menghapus akun sendiri.', 400);
   }
 
-  const target = await prisma.user.findUnique({ where: { id } });
-  if (!target || !STAFF_ROLES.includes(target.role)) {
-    throw new AppError('Data pengelola tidak ditemukan.', 404);
-  }
+  await prisma.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({ where: { id } });
+    if (!target || !STAFF_ROLES.includes(target.role)) {
+      throw new AppError('Data pengelola tidak ditemukan.', 404);
+    }
 
-  if (target.role === 'ADMIN' && target.isActive) {
-    await ensureOtherActiveAdminExists(id);
-  }
+    if (target.role === 'ADMIN' && target.isActive) {
+      await ensureOtherActiveAdminExists(id, tx);
+    }
 
-  await prisma.user.delete({ where: { id } });
+    await tx.user.delete({ where: { id } });
+  });
+
   res.status(200).json({ success: true, message: 'Akun pengelola berhasil dihapus.' });
 });

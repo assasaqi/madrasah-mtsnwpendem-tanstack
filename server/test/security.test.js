@@ -139,4 +139,54 @@ describe('Keamanan API & Autentikasi', () => {
     const leaked = afterFiles.filter((name) => !beforeFiles.has(name));
     expect(leaked).toEqual([]);
   });
+
+  it('menolak unggahan SVG XSS atau berkas eksekusi yang menyamar sebagai gambar/PDF', async () => {
+    const userToken = jwt.sign(
+      { id: 'user-1', role: 'CALON_PENDAFTAR' },
+      env.JWT_ACCESS_SECRET,
+      { expiresIn: '5m' }
+    );
+
+    const svgSpoof = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+    const resSvg = await request(app)
+      .post('/api/ppdb/upload-dokumen')
+      .set('Cookie', [`accessToken=${userToken}`])
+      .field('jenisDokumen', 'PAS_FOTO')
+      .attach('dokumen', svgSpoof, { filename: 'foto.png', contentType: 'image/png' });
+
+    expect(resSvg.status).toBe(400);
+
+    const exeSpoof = Buffer.from('MZ\x90\x00\x03\x00\x00\x00');
+    const resExe = await request(app)
+      .post('/api/ppdb/upload-dokumen')
+      .set('Cookie', [`accessToken=${userToken}`])
+      .field('jenisDokumen', 'KARTU_KELUARGA')
+      .attach('dokumen', exeSpoof, { filename: 'kk.pdf', contentType: 'application/pdf' });
+
+    expect(resExe.status).toBe(400);
+  });
+
+  it('menolak mutasi CSRF lintas origin dengan cookie auth', async () => {
+    const userToken = jwt.sign(
+      { id: 'user-1', role: 'CALON_PENDAFTAR' },
+      env.JWT_ACCESS_SECRET,
+      { expiresIn: '5m' }
+    );
+
+    const resEvilOrigin = await request(app)
+      .post('/api/ppdb/submit')
+      .set('Origin', 'https://evil-attacker.example')
+      .set('Cookie', [`accessToken=${userToken}`])
+      .send({});
+
+    expect(resEvilOrigin.status).toBe(403);
+
+    const resNullOrigin = await request(app)
+      .post('/api/ppdb/submit')
+      .set('Origin', 'null')
+      .set('Cookie', [`accessToken=${userToken}`])
+      .send({});
+
+    expect(resNullOrigin.status).toBe(403);
+  });
 });

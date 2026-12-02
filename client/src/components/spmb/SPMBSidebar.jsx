@@ -32,7 +32,7 @@ export default function SPMBSidebar({ sidebarOpen, setSidebarOpen }) {
     <>
       <aside
         className={cx(
-          'fixed inset-y-0 left-0 z-40 flex w-[268px] shrink-0 flex-col bg-[#0f172a] text-slate-200 transition-transform duration-200 ease-out lg:sticky lg:bottom-auto lg:top-0 lg:h-screen lg:self-start lg:translate-x-0 print:hidden',
+          'fixed inset-y-0 left-0 z-40 flex w-[268px] shrink-0 flex-col bg-[#0f172a] text-slate-200 transition-transform duration-200 ease-out lg:sticky lg:bottom-auto lg:top-0 lg:h-[100dvh] lg:self-start lg:translate-x-0 print:hidden',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
@@ -59,7 +59,7 @@ export default function SPMBSidebar({ sidebarOpen, setSidebarOpen }) {
             </div>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-white/5 hover:text-slate-50 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/5 hover:text-slate-50 lg:hidden"
               aria-label="Tutup menu"
             >
               <X size={18} />

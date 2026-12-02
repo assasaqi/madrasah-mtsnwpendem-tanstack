@@ -166,6 +166,6 @@ export const getErrorMessage = (error, fallback = 'Terjadi kesalahan. Silakan co
   const message = error?.response?.data?.message || error?.message;
   if (!message || typeof message !== 'string') return fallback;
 
-  const isTechnical = /prisma|database|invocation|pool timeout|ECONNREFUSED/i.test(message);
+  const isTechnical = /prisma|database|invocation|pool timeout|ECONNREFUSED|ECONNRESET|ETIMEDOUT|SQLSTATE|SyntaxError|TypeError|ReferenceError|Internal Server Error/i.test(message);
   return isTechnical ? fallback : message;
 };

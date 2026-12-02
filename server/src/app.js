@@ -21,26 +21,67 @@ const { apiLimiter } = require('./middleware/rateLimiter');
 const app = express();
 app.set('trust proxy', 1);
 
+const normalizeHost = (value) =>
+  String(value || '').replace(/^https?:\/\//i, '').replace(/\/$/, '').toLowerCase();
+
+const isAllowedOrigin = (origin, requestHost) => {
+  if (!origin || origin === 'null') return false;
+  const cleanOrigin = normalizeHost(origin);
+  const cleanFrontend = normalizeHost(env.FRONTEND_URL);
+  const cleanReqHost = normalizeHost(requestHost);
+  const hostOnly = cleanOrigin.split(':')[0];
+
+  return (
+    cleanOrigin === cleanFrontend ||
+    cleanOrigin.endsWith(`.${cleanFrontend}`) ||
+    (cleanReqHost && cleanOrigin === cleanReqHost) ||
+    hostOnly === 'localhost' ||
+    hostOnly === '127.0.0.1'
+  );
+};
+
 // Middleware keamanan, parser request, dan CORS berkredensial untuk origin tepercaya
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cookieParser());
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
-    const cleanOrigin = origin.replace(/^https?:\/\//, '').replace(/\/$/, '').toLowerCase();
-    const cleanFrontend = String(env.FRONTEND_URL).replace(/^https?:\/\//, '').replace(/\/$/, '').toLowerCase();
-    const hostOnly = cleanOrigin.split(':')[0];
-
-    const isAllowed =
-      cleanOrigin === cleanFrontend ||
-      cleanOrigin.endsWith(`.${cleanFrontend}`) ||
-      hostOnly === 'localhost' ||
-      hostOnly === '127.0.0.1';
-
-    return callback(null, isAllowed);
+    return callback(null, isAllowedOrigin(origin));
   },
   credentials: true
 }));
+
+// Perlindungan CSRF untuk mutasi berbasis cookie auth berdasarkan Origin/Referer
+app.use('/api', (req, res, next) => {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) return next();
+
+  const hasAuthCookie = Boolean(req.cookies?.accessToken || req.cookies?.refreshToken || req.cookies?.googlePending);
+  if (!hasAuthCookie) return next();
+
+  const origin = req.get('origin');
+  const referer = req.get('referer');
+  const reqHost = req.get('host');
+
+  if (origin !== undefined) {
+    if (!isAllowedOrigin(origin, reqHost)) {
+      return res.status(403).json({ success: false, message: 'Permintaan lintas situs (CSRF) ditolak.' });
+    }
+    return next();
+  }
+
+  if (referer) {
+    try {
+      const refOrigin = new URL(referer).origin;
+      if (!isAllowedOrigin(refOrigin, reqHost)) {
+        return res.status(403).json({ success: false, message: 'Sumber rujukan permintaan tidak diizinkan.' });
+      }
+    } catch {
+      return res.status(403).json({ success: false, message: 'Sumber rujukan permintaan tidak valid.' });
+    }
+  }
+
+  return next();
+});
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 

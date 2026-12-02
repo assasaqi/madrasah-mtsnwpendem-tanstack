@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Plus,
   Edit2,
@@ -32,8 +32,8 @@ import { cx, buttonClass } from '../../components/admin/uiStyles';
 
 const emptyForm = { nama: '', jabatan: '' };
 
-// Kartu Pengurus Gambar Full Card (Ukuran 70% Lebih Kompak)
-function SlotCard({ item, onEdit, onDelete, isTop = false, compact = false }) {
+// Kartu Pengurus Gambar Full Card dengan jarak yang lega
+function SlotCard({ item, onEdit, onDelete, isTop = false }) {
   const foto = item.foto ? getFileUrl(item.foto) : '';
   const inisial = item.nama?.charAt(0).toUpperCase() || '?';
 
@@ -42,10 +42,8 @@ function SlotCard({ item, onEdit, onDelete, isTop = false, compact = false }) {
       className={cx(
         'group relative overflow-hidden rounded-md sm:rounded-lg border bg-paper transition-all duration-200 w-full shadow-xs hover:shadow-md aspect-[3/4]',
         isTop
-          ? 'max-w-[91px] sm:max-w-[105px] mx-auto border-brand/50 ring-1 ring-brand/30'
-          : compact
-          ? 'max-w-[77px] sm:max-w-[91px] mx-auto border-line hover:border-brand/40'
-          : 'max-w-[77px] sm:max-w-[91px] mx-auto border-line hover:border-brand/40'
+          ? 'mx-auto border-brand/50 ring-1 ring-brand/30'
+          : 'mx-auto border-line hover:border-brand/40'
       )}
     >
       {/* Gambar Full Card */}
@@ -57,41 +55,41 @@ function SlotCard({ item, onEdit, onDelete, isTop = false, compact = false }) {
         />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[#f1f5f9] to-[#e2e8f0] text-[#94a3b8]">
-          <UserRound size={15} className="sm:w-5 sm:h-5 opacity-60" />
-          <span className="mt-0.5 text-[7px] sm:text-[8.5px] font-bold text-ink/40">{inisial}</span>
+          <UserRound size={16} className="sm:w-5 sm:h-5 opacity-60" />
+          <span className="mt-0.5 text-[7.5px] sm:text-[9px] font-bold text-ink/40">{inisial}</span>
         </div>
       )}
 
       {/* Tombol Edit & Delete di Posisi Kanan (Top-Right) */}
-      <div className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 z-10 flex items-center gap-0.5 rounded bg-white/90 p-0.5 shadow-2xs backdrop-blur-xs border border-black/5">
+      <div className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 z-10 flex items-center gap-0.5 rounded bg-white/95 p-0.5 shadow-2xs backdrop-blur-xs border border-black/5">
         <IconButton
           label="Edit pengurus"
           tone="brand"
           onClick={() => onEdit(item)}
-          className="p-0.5 hover:bg-brand/10"
+          className="!h-6 !w-6 hover:bg-brand/10"
         >
-          <Edit2 size={7} className="sm:w-2 sm:h-2" />
+          <Edit2 size={10} />
         </IconButton>
         <IconButton
           label="Hapus pengurus"
           tone="danger"
           onClick={() => onDelete(item)}
-          className="p-0.5 hover:bg-rose-50"
+          className="!h-6 !w-6 hover:bg-rose-50"
         >
-          <Trash2 size={7} className="sm:w-2 sm:h-2" />
+          <Trash2 size={10} />
         </IconButton>
       </div>
 
       {/* Info Nama & Jabatan di Bagian Bawah dengan Gradasi Halus */}
-      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-0.5 sm:p-1 text-left pt-3 sm:pt-3.5">
+      <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/95 via-black/65 to-transparent p-1 sm:p-1.5 text-left pt-4 sm:pt-5">
         <p
-          className="text-[5.5px] sm:text-[6.5px] font-bold leading-[1.15] text-white drop-shadow-xs break-words"
+          className="text-[6px] sm:text-[7px] font-bold leading-[1.15] text-white drop-shadow-xs break-words line-clamp-2"
           title={item.nama}
         >
           {item.nama}
         </p>
         <p
-          className="mt-0.5 text-[4.5px] sm:text-[5.5px] font-semibold text-emerald-300 uppercase tracking-wider drop-shadow-xs leading-tight break-words"
+          className="mt-0.5 text-[5px] sm:text-[6px] font-semibold text-emerald-300 uppercase tracking-wider drop-shadow-xs leading-tight break-words line-clamp-1"
           title={item.jabatan}
         >
           {item.jabatan}
@@ -101,22 +99,19 @@ function SlotCard({ item, onEdit, onDelete, isTop = false, compact = false }) {
   );
 }
 
-// Slot Bagan Kosong yang Dapat Diklik Langsung untuk Mengisi (Ukuran 70% Kompak)
-function EmptySlot({ title, defaultJabatan, onAdd, isTop = false }) {
+// Slot Bagan Kosong yang Dapat Diklik Langsung untuk Mengisi
+function EmptySlot({ title, defaultJabatan, onAdd }) {
   return (
     <button
       type="button"
       onClick={() => onAdd(null, defaultJabatan)}
-      className={cx(
-        'group flex flex-col items-center justify-center gap-0.5 sm:gap-1 rounded-md sm:rounded-lg border-2 border-dashed border-line bg-[#f8fafc]/75 p-0.5 sm:p-1 text-center transition-all duration-150 hover:border-brand hover:bg-[#f8fafc] w-full aspect-[3/4]',
-        isTop ? 'max-w-[91px] sm:max-w-[105px] mx-auto' : 'max-w-[77px] sm:max-w-[91px] mx-auto'
-      )}
+      className="group flex flex-col items-center justify-center gap-1 rounded-md sm:rounded-lg border-2 border-dashed border-line bg-[#f8fafc]/75 p-1 text-center transition-all duration-150 hover:border-brand hover:bg-[#f8fafc] w-full aspect-[3/4]"
     >
-      <div className="flex h-3.5 w-3.5 sm:h-4 sm:w-4 items-center justify-center rounded-full bg-line/60 text-muted group-hover:bg-brand group-hover:text-white transition-colors shrink-0 shadow-2xs">
-        <Plus size={7} className="sm:w-2 sm:h-2" />
+      <div className="flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-line/60 text-muted group-hover:bg-brand group-hover:text-white transition-colors shrink-0 shadow-2xs">
+        <Plus size={10} />
       </div>
       <div className="text-center px-0.5">
-        <p className="text-[5px] sm:text-[6.5px] font-bold text-ink/70 group-hover:text-brand transition-colors break-words leading-tight">
+        <p className="text-[5.5px] sm:text-[7px] font-bold text-ink/70 group-hover:text-brand transition-colors break-words leading-tight">
           + {title}
         </p>
       </div>
@@ -135,6 +130,7 @@ export default function AdminProfilStruktur() {
   const [preview, setPreview] = useState('');
   const [alert, setAlert] = useState({ type: '', message: '' });
   const [cropModal, setCropModal] = useState({ open: false, src: '', fileName: '' });
+  const submittingRef = useRef(false);
 
   // Memuat data struktur organisasi saat pertama kali dibuka
   useEffect(() => {
@@ -231,13 +227,22 @@ export default function AdminProfilStruktur() {
 
   // Menyimpan data pengurus baru atau perubahan (semua teks kapital)
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
+    if (submittingRef.current) return;
 
+    const nama = form.nama.trim().toUpperCase();
+    const jabatan = form.jabatan.trim().toUpperCase();
+    if (nama.length < 2 || jabatan.length < 2) {
+      setAlert({ type: 'error', message: 'Nama lengkap dan jabatan minimal 2 karakter.' });
+      return;
+    }
+
+    submittingRef.current = true;
     try {
       setSaving(true);
       const payload = new FormData();
-      payload.append('nama', form.nama.trim().toUpperCase());
-      payload.append('jabatan', form.jabatan.trim().toUpperCase());
+      payload.append('nama', nama);
+      payload.append('jabatan', jabatan);
       payload.append('urutan', editing ? (editing.urutan ?? 0) : items.length);
       if (file instanceof File) payload.append('foto', file);
 
@@ -254,6 +259,7 @@ export default function AdminProfilStruktur() {
     } catch (error) {
       setAlert({ type: 'error', message: getErrorMessage(error, 'Gagal menyimpan data struktur.') });
     } finally {
+      submittingRef.current = false;
       setSaving(false);
     }
   };
@@ -309,7 +315,7 @@ export default function AdminProfilStruktur() {
                 <div aria-hidden="true" />
 
                 {/* Kepala Madrasah */}
-                <div className="w-[91px] sm:w-[105px] flex flex-col items-center">
+                <div className="w-[92px] sm:w-[108px] flex flex-col items-center">
                   {kamadItem ? (
                     <SlotCard
                       item={kamadItem}
@@ -322,7 +328,6 @@ export default function AdminProfilStruktur() {
                       title="Kepala Madrasah"
                       defaultJabatan="Kepala Madrasah"
                       onAdd={openModal}
-                      isTop
                     />
                   )}
                 </div>
@@ -330,7 +335,7 @@ export default function AdminProfilStruktur() {
                 {/* Garis Koordinasi + Ketua Komite */}
                 <div className="flex items-center">
                   <div className="w-4 sm:w-8 border-t-2 border-dashed border-slate-500/80 shrink-0" aria-hidden="true" />
-                  <div className="w-[77px] sm:w-[91px] shrink-0">
+                  <div className="w-[80px] sm:w-[94px] shrink-0">
                     {komiteItem ? (
                       <SlotCard
                         item={komiteItem}
@@ -353,25 +358,25 @@ export default function AdminProfilStruktur() {
 
               {/* BARIS 2: WAKIL KEPALA MADRASAH, TENAGA KEPENDIDIKAN, & KEPALA LAB/PERPUS */}
               <div className="w-full overflow-x-auto no-scrollbar">
-                <div className="mx-auto flex w-fit items-stretch">
+                <div className="mx-auto flex w-max min-w-full items-stretch justify-center">
                   {/* Cabang Kiri: Wakil Kepala Madrasah (4 Card Slots) */}
-                  <div className="relative flex flex-col items-center px-1.5 py-5 sm:px-2 sm:py-6">
+                  <div className="relative flex shrink-0 flex-col items-center px-2 py-5 sm:px-3 sm:py-6">
                     <div className="absolute top-0 left-1/2 right-0 h-[2px] bg-slate-500/80" aria-hidden="true" />
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 h-5 sm:h-6 w-[2px] bg-slate-500/80" aria-hidden="true" />
                     <span className="absolute top-5 sm:top-6 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
 
-                    <div className="w-fit flex-1 rounded-lg sm:rounded-xl border border-line bg-paper p-2 sm:p-3 shadow-xs space-y-2">
+                    <div className="w-fit flex-1 rounded-lg sm:rounded-xl border border-line bg-paper p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
                       <div className="border-b border-line pb-1.5 sm:pb-2">
-                        <h3 className="text-[8px] sm:text-[9.5px] font-bold text-ink">Wakil Kepala Madrasah</h3>
-                        <p className="text-[6px] sm:text-[7.5px] text-muted">Kurikulum, kesiswaan, sarpras, humas (4 waka)</p>
+                        <h3 className="text-[8.5px] sm:text-[10px] font-bold text-ink">Wakil Kepala Madrasah</h3>
+                        <p className="text-[6.5px] sm:text-[8px] text-muted">Kurikulum, kesiswaan, sarpras, humas (4 waka)</p>
                       </div>
 
-                      {/* Di mobile: 2 baris (2x2); di desktop: 1 baris (4 kolom) */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 w-fit mx-auto">
+                      {/* Di mobile: 2 baris (2x2); di tablet & desktop: 1 baris (4 kolom) */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 w-fit mx-auto">
                         {wakaSlots.map((slot, idx) => (
-                          <div key={slot.item?.id || `waka-slot-${idx}`} className="w-[72px] sm:w-[76px] md:w-[80px]">
+                          <div key={slot.item?.id || `waka-slot-${idx}`} className="w-[74px] sm:w-[80px] md:w-[84px]">
                             {slot.item ? (
-                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} compact />
+                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} />
                             ) : (
                               <EmptySlot
                                 title={slot.role}
@@ -389,23 +394,23 @@ export default function AdminProfilStruktur() {
                   </div>
 
                   {/* Cabang Tengah: Tenaga Kependidikan (4 Card Slots) */}
-                  <div className="relative flex flex-col items-center px-1.5 py-5 sm:px-2 sm:py-6">
+                  <div className="relative flex shrink-0 flex-col items-center px-2 py-5 sm:px-3 sm:py-6">
                     <div className="absolute top-0 inset-x-0 h-[2px] bg-slate-500/80" aria-hidden="true" />
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 h-5 sm:h-6 w-[2px] bg-slate-500/80" aria-hidden="true" />
                     <span className="absolute top-5 sm:top-6 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
 
-                    <div className="w-fit flex-1 rounded-lg sm:rounded-xl border border-line bg-paper p-2 sm:p-3 shadow-xs space-y-2">
+                    <div className="w-fit flex-1 rounded-lg sm:rounded-xl border border-line bg-paper p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
                       <div className="border-b border-line pb-1.5 sm:pb-2">
-                        <h3 className="text-[8px] sm:text-[9.5px] font-bold text-ink">Tenaga Kependidikan</h3>
-                        <p className="text-[6px] sm:text-[7.5px] text-muted">Tata usaha, bendahara, operator, staf (4 staf)</p>
+                        <h3 className="text-[8.5px] sm:text-[10px] font-bold text-ink">Tenaga Kependidikan</h3>
+                        <p className="text-[6.5px] sm:text-[8px] text-muted">Tata usaha, bendahara, operator, staf (4 staf)</p>
                       </div>
 
-                      {/* Di mobile: 2 baris (2x2); di desktop: 1 baris (4 kolom) */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 w-fit mx-auto">
+                      {/* Di mobile: 2 baris (2x2); di tablet & desktop: 1 baris (4 kolom) */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 w-fit mx-auto">
                         {tendikSlots.map((slot, idx) => (
-                          <div key={slot.item?.id || `tendik-slot-${idx}`} className="w-[72px] sm:w-[76px] md:w-[80px]">
+                          <div key={slot.item?.id || `tendik-slot-${idx}`} className="w-[74px] sm:w-[80px] md:w-[84px]">
                             {slot.item ? (
-                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} compact />
+                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} />
                             ) : (
                               <EmptySlot
                                 title={slot.role}
@@ -423,23 +428,23 @@ export default function AdminProfilStruktur() {
                   </div>
 
                   {/* Cabang Kanan: Kepala Laboratorium & Perpustakaan (3 Card Slots) */}
-                  <div className="relative flex flex-col items-center px-1.5 py-5 sm:px-2 sm:py-6">
+                  <div className="relative flex shrink-0 flex-col items-center px-2 py-5 sm:px-3 sm:py-6">
                     <div className="absolute top-0 left-0 right-1/2 h-[2px] bg-slate-500/80" aria-hidden="true" />
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 h-5 sm:h-6 w-[2px] bg-slate-500/80" aria-hidden="true" />
                     <span className="absolute top-5 sm:top-6 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
 
-                    <div className="w-fit flex-1 rounded-lg sm:rounded-xl border border-line bg-paper p-2 sm:p-3 shadow-xs space-y-2">
+                    <div className="w-fit flex-1 rounded-lg sm:rounded-xl border border-line bg-paper p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
                       <div className="border-b border-line pb-1.5 sm:pb-2">
-                        <h3 className="text-[8px] sm:text-[9.5px] font-bold text-ink">Kepala Laboratorium & Perpustakaan</h3>
-                        <p className="text-[6px] sm:text-[7.5px] text-muted">Perpus, lab IPA, lab komputer (3 kepala)</p>
+                        <h3 className="text-[8.5px] sm:text-[10px] font-bold text-ink">Kepala Laboratorium &amp; Perpustakaan</h3>
+                        <p className="text-[6.5px] sm:text-[8px] text-muted">Perpus, lab IPA, lab komputer (3 kepala)</p>
                       </div>
 
-                      {/* Di mobile: 2 kolom; di desktop: 3 kolom */}
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2 w-fit mx-auto">
+                      {/* Di mobile: 2 kolom; di tablet & desktop: 3 kolom */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 w-fit mx-auto">
                         {kepalaUnitSlots.map((slot, idx) => (
-                          <div key={slot.item?.id || `kepala-slot-${idx}`} className="w-[72px] sm:w-[76px] md:w-[80px]">
+                          <div key={slot.item?.id || `kepala-slot-${idx}`} className="w-[74px] sm:w-[80px] md:w-[84px]">
                             {slot.item ? (
-                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} compact />
+                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} />
                             ) : (
                               <EmptySlot
                                 title={slot.role}
@@ -463,25 +468,25 @@ export default function AdminProfilStruktur() {
 
               {/* BARIS 3: WALI KELAS (6 CARD) & DEWAN GURU (15 CARD) */}
               <div className="w-full overflow-x-auto no-scrollbar pb-1">
-                <div className="mx-auto flex w-fit items-start">
+                <div className="mx-auto flex w-max min-w-full items-start justify-center">
                   {/* Cabang Kiri: Wali Kelas (6 Card Slots) */}
-                  <div className="relative flex flex-col items-center px-1.5 pt-5 sm:px-2 sm:pt-6">
+                  <div className="relative flex shrink-0 flex-col items-center px-2 pt-5 sm:px-3 sm:pt-6">
                     <div className="absolute top-0 left-1/2 right-0 h-[2px] bg-slate-500/80" aria-hidden="true" />
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 h-5 sm:h-6 w-[2px] bg-slate-500/80" aria-hidden="true" />
                     <span className="absolute top-5 sm:top-6 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
 
-                    <div className="w-fit shrink-0 rounded-lg sm:rounded-xl border border-line bg-paper p-2 sm:p-3 shadow-xs space-y-2">
+                    <div className="w-fit shrink-0 rounded-lg sm:rounded-xl border border-line bg-paper p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
                       <div className="border-b border-line pb-1.5 sm:pb-2">
-                        <h3 className="text-[8px] sm:text-[9.5px] font-bold text-ink">Wali Kelas</h3>
-                        <p className="text-[6px] sm:text-[7.5px] text-muted">6 rombongan belajar (Kelas 7, 8, dan 9)</p>
+                        <h3 className="text-[8.5px] sm:text-[10px] font-bold text-ink">Wali Kelas</h3>
+                        <p className="text-[6.5px] sm:text-[8px] text-muted">6 rombongan belajar (Kelas 7, 8, dan 9)</p>
                       </div>
 
-                      {/* Di mobile: 3 baris (3x2); di desktop: 2 baris (2x3) */}
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2 w-fit mx-auto">
+                      {/* Di mobile: 3 baris (3x2); di tablet & desktop: 2 baris (2x3) */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 w-fit mx-auto">
                         {waliSlots.map((slot, idx) => (
-                          <div key={slot.item?.id || `wali-slot-${idx}`} className="w-[72px] sm:w-[76px] md:w-[80px]">
+                          <div key={slot.item?.id || `wali-slot-${idx}`} className="w-[74px] sm:w-[80px] md:w-[84px]">
                             {slot.item ? (
-                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} compact />
+                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} />
                             ) : (
                               <EmptySlot
                                 title={slot.role}
@@ -496,23 +501,23 @@ export default function AdminProfilStruktur() {
                   </div>
 
                   {/* Cabang Kanan: Dewan Guru (15 Card Slots) */}
-                  <div className="relative flex flex-col items-center px-1.5 pt-5 sm:px-2 sm:pt-6">
+                  <div className="relative flex shrink-0 flex-col items-center px-2 pt-5 sm:px-3 sm:pt-6">
                     <div className="absolute top-0 left-0 right-1/2 h-[2px] bg-slate-500/80" aria-hidden="true" />
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 h-5 sm:h-6 w-[2px] bg-slate-500/80" aria-hidden="true" />
                     <span className="absolute top-5 sm:top-6 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
 
-                    <div className="w-fit shrink-0 rounded-lg sm:rounded-xl border border-line bg-paper p-2 sm:p-3 shadow-xs space-y-2">
+                    <div className="w-fit shrink-0 rounded-lg sm:rounded-xl border border-line bg-paper p-2.5 sm:p-3.5 shadow-xs space-y-2.5">
                       <div className="border-b border-line pb-1.5 sm:pb-2">
-                        <h3 className="text-[8px] sm:text-[9.5px] font-bold text-ink">Dewan Guru</h3>
-                        <p className="text-[6px] sm:text-[7.5px] text-muted">Tenaga pendidik mata pelajaran (15 guru)</p>
+                        <h3 className="text-[8.5px] sm:text-[10px] font-bold text-ink">Dewan Guru</h3>
+                        <p className="text-[6.5px] sm:text-[8px] text-muted">Tenaga pendidik mata pelajaran (15 guru)</p>
                       </div>
 
                       {/* Di mobile & desktop: 3 baris (3x5 = 15 card) */}
-                      <div className="grid grid-cols-5 gap-1 sm:gap-2 w-fit mx-auto">
+                      <div className="grid grid-cols-5 gap-2 sm:gap-2.5 w-fit mx-auto">
                         {guruSlots.map((slot, idx) => (
-                          <div key={slot.item?.id || `guru-slot-${idx}`} className="w-[52px] sm:w-[68px] md:w-[76px]">
+                          <div key={slot.item?.id || `guru-slot-${idx}`} className="w-[64px] sm:w-[74px] md:w-[80px]">
                             {slot.item ? (
-                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} compact />
+                              <SlotCard item={slot.item} onEdit={openModal} onDelete={handleDelete} />
                             ) : (
                               <EmptySlot
                                 title={slot.title}

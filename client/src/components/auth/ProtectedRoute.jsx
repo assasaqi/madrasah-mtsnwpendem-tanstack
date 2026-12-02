@@ -37,7 +37,7 @@ export default function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-[100dvh] flex items-center justify-center bg-slate-50">
         <Loader2 className="animate-spin text-emerald-600" size={32} />
       </div>
     );

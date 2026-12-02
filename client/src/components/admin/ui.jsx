@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   X,
   Search,
@@ -36,7 +36,7 @@ export function IconButton({ label, tone = 'default', className, children, ...pr
       title={label}
       aria-label={label}
       className={cx(
-        'inline-flex h-8 w-8 items-center justify-center rounded-md transition-all duration-150 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25 cursor-pointer',
+        'inline-flex h-11 w-11 items-center justify-center rounded-md transition-all duration-150 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25 cursor-pointer sm:h-8 sm:w-8',
         tones[tone] || tones.default,
         className
       )}
@@ -223,6 +223,8 @@ export function Alert({ tone = 'success', children, onClose }) {
 
   return (
     <div
+      role={error ? 'alert' : 'status'}
+      aria-live={error ? 'assertive' : 'polite'}
       className={cx(
         'flex items-start gap-2.5 rounded-lg border border-line border-l-2 px-3.5 py-2.5 text-[12px] leading-relaxed',
         error ? 'border-l-rose-500 bg-rose-50/70 text-rose-800' : 'border-l-brand bg-brand-soft text-[#065f46]'
@@ -231,7 +233,12 @@ export function Alert({ tone = 'success', children, onClose }) {
       <Icon size={14} className="mt-0.5 shrink-0" />
       <div className="flex-1">{children}</div>
       {onClose && (
-        <button type="button" onClick={onClose} className="shrink-0 opacity-60 hover:opacity-100">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Tutup notifikasi"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded opacity-60 hover:opacity-100"
+        >
           <X size={13} />
         </button>
       )}
@@ -391,6 +398,8 @@ export function Select({ className, children, ...props }) {
 }
 
 export function Modal({ open, onClose, title, description, children, footer, size = 'md' }) {
+  const titleId = useId();
+  const dialogRef = useRef(null);
   const sizes = {
     sm: 'sm:max-w-md',
     md: 'sm:max-w-xl',
@@ -401,16 +410,21 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   useEffect(() => {
     if (!open) return undefined;
 
+    const previousFocus = document.activeElement;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose?.();
     };
 
     document.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
     };
   }, [open, onClose]);
 
@@ -424,20 +438,25 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className={cx(
-          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-paper shadow-float sm:rounded-xl',
+          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-paper shadow-float outline-none sm:rounded-xl',
           sizes[size] || sizes.md
         )}
       >
         <header className="flex items-start justify-between gap-4 border-b border-line px-4 py-4 sm:px-5">
           <div className="min-w-0">
-            <h2 className="text-[17px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[19px]">{title}</h2>
+            <h2 id={titleId} className="text-[17px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[19px]">{title}</h2>
             {description && <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="-mr-1 -mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink"
+            className="-mr-1 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink sm:h-8 sm:w-8"
             aria-label="Tutup"
           >
             <X size={17} />

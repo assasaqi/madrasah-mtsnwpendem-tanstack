@@ -224,7 +224,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen(true)}
               aria-label="Buka menu navigasi"
               aria-expanded={mobileOpen}
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-ink/15 bg-white/30 text-ink/80 transition-colors hover:bg-white/60"
+              className="flex h-11 w-11 items-center justify-center rounded-md border border-ink/15 bg-white/30 text-ink/80 transition-colors hover:bg-white/60"
             >
               <Menu size={16} />
             </button>

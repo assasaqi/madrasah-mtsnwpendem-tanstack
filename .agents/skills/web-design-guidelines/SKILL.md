@@ -1,43 +1,40 @@
 ---
 name: web-design-guidelines
-description: >
-  Tinjau kode UI untuk kepatuhan terhadap Panduan Antarmuka Web (Web Interface
-  Guidelines). Gunakan saat diminta untuk "review UI saya", "cek aksesibilitas",
-  "audit desain", "review UX", atau "periksa situs saya terhadap praktik terbaik".
+description: Review kode UI untuk kepatuhan terhadap Web Interface Guidelines. Gunakan saat diminta "review my UI", "check accessibility", "audit design", "review UX", atau "check my site against best practices".
 metadata:
   author: vercel
   version: "1.0.0"
-  argument-hint: <file-atau-pola>
+  argument-hint: <file-or-pattern>
 ---
 
-# Panduan Antarmuka Web (Web Interface Guidelines)
+# Web Interface Guidelines
 
-Tinjau berkas kode untuk memastikan kesesuaian dengan Panduan Antarmuka Web.
+Review file untuk kepatuhan terhadap Web Interface Guidelines.
 
 ## Cara Kerja
 
 1. Ambil panduan terbaru dari URL sumber di bawah ini
-2. Baca berkas yang ditentukan (atau minta berkas/pola dari pengguna jika belum ada)
-3. Periksa kode terhadap seluruh aturan dalam panduan yang diambil
-4. Sajikan temuan secara ringkas dalam format `file:baris`
+2. Baca file yang ditentukan (atau minta file/pola kepada pengguna)
+3. Periksa terhadap semua aturan dalam panduan yang diambil
+4. Tampilkan temuan dalam format ringkas `file:line`
 
 ## Sumber Panduan
 
-Ambil aturan terbaru sebelum setiap sesi peninjauan:
+Ambil panduan terbaru sebelum setiap review:
 
 ```
 https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md
 ```
 
-Gunakan WebFetch untuk mengambil aturan terbaru. Konten yang diambil mencakup semua aturan teknis dan format keluaran yang diharapkan.
+Gunakan WebFetch untuk mengambil aturan terbaru. Konten yang diambil berisi semua aturan dan instruksi format output.
 
 ## Penggunaan
 
-Ketika pengguna memberikan argumen berupa berkas atau pola berkas:
+Saat pengguna memberikan argumen file atau pola:
 
 1. Ambil panduan dari URL sumber di atas
-2. Baca berkas-berkas yang ditentukan
-3. Terapkan seluruh aturan dari panduan yang diambil
+2. Baca file yang ditentukan
+3. Terapkan semua aturan dari panduan yang diambil
 4. Tampilkan temuan menggunakan format yang ditentukan dalam panduan
 
-Jika tidak ada berkas yang ditentukan, tanyakan kepada pengguna berkas mana yang ingin ditinjau.
+Jika tidak ada file yang disebutkan, tanyakan kepada pengguna file mana yang ingin direview.

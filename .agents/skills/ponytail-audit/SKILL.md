@@ -1,78 +1,112 @@
 ---
 name: ponytail-audit
 description: >
-  Audit kualitas untuk seluruh repositori: bug, celah keamanan, apa yang rusak
-  di bawah beban nyata, kode berisiko tanpa pengujian, jalur yang lambat, serta
-  apa yang perlu dihapus, digabung, atau dipisah. Berperingkat, setiap temuan
-  dijelaskan dengan bahasa yang lugas dan mudah dipahami. Laporan langsung sekali
-  jalan, tidak mengubah kode apa pun. Gunakan untuk "audit this codebase",
-  "review seluruh repo", "cari bloat", "apa yang bisa dihapus", /ponytail-audit.
+  Audit kualitas seluruh repo: bug, celah keamanan, hal yang rusak di bawah beban nyata,
+  kode berisiko tanpa tes, jalur lambat, dan apa yang harus dihapus, digabung, atau
+  dipecah. Diurutkan berdasarkan prioritas, setiap temuan dijelaskan dengan bahasa
+  sederhana. Laporan sekali jalan, tidak mengubah apa pun. Gunakan untuk "audit this
+  codebase", "review the whole repo", "find bloat", "what can I delete", /ponytail-audit.
 ---
 
-Audit seluruh repositori layaknya pengembang senior yang baru mewarisi proyek ini dan akan dihubungi (*on-call*) saat terjadi insiden.
-Urutan prioritas: benar, aman, tahan beban, teruji, cepat, ramping (*lean*).
-Kode yang ramping tetap penting: setiap baris tambahan harus dibaca, diuji, dan dirawat di kemudian hari.
-Ini adalah laporan komprehensif yang diminta pengguna, jadi berikan secara lengkap.
+Audit seluruh repo layaknya senior developer yang baru mewarisinya dan akan
+dihubungi tengah malam saat sistem tumbang. Urutan prioritas: benar, aman, tahan
+beban, teruji, cepat, ramping. Kerampingan tetap penting: setiap baris tambahan harus
+dibaca, dites, dan diperbaiki di kemudian hari. Ini adalah laporan yang diminta
+pengguna, jadi berikan secara lengkap.
 
-## 1. Petakan terlebih dahulu
+## 1. Petakan dulu
 
-- Audit apa yang ditentukan pengguna: sebuah folder, sebuah paket, atau seluruh repositori. Jika tidak ada yang disebutkan: seluruh repositori.
-- Baca README, konfigurasi deployment dan build, daftar dependensi, titik masuk aplikasi (*entry points*: main, rute, pengendali/handlers, antrean kerja/jobs, perintah CLI), serta unit/e2e test.
-- Temukan perkiraan beban sistem: satu orang yang menjalankan skrip, atau banyak pengguna dan proses yang berjalan bersamaan. Nilai skalabilitas berdasarkan hal itu, dan sebutkan asumsi beban yang Anda gunakan.
-- Telusuri alur utama dari ujung ke ujung: dari mana data masuk, apa yang disimpan, dan apa yang dikirim ke luar. Baca jalur-jalur kritis tersebut secara menyeluruh: input dari pengguna, alur pembayaran/uang, autentikasi, operasi penulisan data, latar belakang (*background jobs*), dan apa pun yang dibagikan antar-proses.
-- Untuk repositori besar: lakukan pendalaman pada bagian di mana kesalahan akan berdampak paling fatal, jangan membaca file per file tanpa arah. Sebutkan secara jujur bagian mana saja yang tidak Anda baca.
+- Audit apa yang disebutkan pengguna: sebuah folder, paket, atau seluruh repo.
+  Jika tidak ada yang disebutkan: seluruh repo.
+- Baca README, konfigurasi deploy dan build, daftar dependensi, titik masuk
+  (main, rute, handler, job, perintah CLI), dan tes.
+- Cari tahu beban yang diharapkan: satu orang menjalankan skrip, atau banyak
+  pengguna dan proses sekaligus. Nilai skala terhadap beban itu, dan nyatakan
+  beban mana yang Anda asumsikan.
+- Telusuri alur utama dari ujung ke ujung: dari mana data masuk, apa yang disimpan,
+  apa yang keluar. Baca jalur tersebut secara penuh: input pengguna, uang, autentikasi,
+  penulisan data, background job, apa pun yang berbagi state antarproses.
+- Repo besar: dalami bagian di mana kesalahan berbiaya paling mahal, bukan file
+  demi file. Sebutkan bagian mana yang tidak Anda baca.
 
-## 2. Hal yang dicari
+## 2. Cari hal berikut
 
-1. **Bug:** hasil yang salah, sistem mati mendadak (*crash*), kasus ekstrem terlewat (kosong, nol, item terakhir, pembulatan, zona waktu), pemanggil fungsi yang tidak sesuai dengan tipe kembalian, atau aturan bisnis yang sama diterapkan secara berbeda di dua tempat.
-2. **Risiko Keamanan & Data:** celah keamanan (injeksi SQL/perintah, keacakan kriptografi lemah, kredensial rahasia di dalam kode, tidak adanya validasi input pengguna), kehilangan data (galat yang ditelan diam-diam, urutan penulisan yang salah, transaksi database yang terlewat).
-3. **Skala Beban:** aman untuk satu pengguna tetapi rusak saat digunakan banyak orang: *race condition* periksa-lalu-tulis (*check-then-write*), pekerjaan identik yang dieksekusi berulang oleh setiap proses latar belakang, konsumsi memori atau ukuran list yang terus bertambah tanpa batas, masalah query per item (N+1 query), atau *state* per proses yang seharusnya tersinkronisasi.
-4. **Kurang Pengujian (*Missing test*):** logika berisiko (percabangan kompleks, parser, modul keuangan, keamanan, penulisan data) tanpa pengujian yang gagal saat kode tersebut tidak berfungsi. Cukup satu pengujian berkualitas tinggi yang menguji skenario nyata, bukan mengejar metrik *coverage*.
-5. **Kecepatan:** penurunan performa yang signifikan adalah masalah nyata. Efisiensi mikro (operasi berulang dalam loop kritis) adalah saran opsional; hanya beberapa sistem khusus yang menghitung setiap milidetik.
-6. **Ramping (*Lean*):** kode yang seharusnya tidak ada atau bisa diperkecil.
-   - **Hapus (delete):** kode mati, opsi yang tidak terpakai, flag dan konfigurasi tak bertuan, fitur spekulatif.
-   - **Gunakan ulang (reuse):** dua fungsi pembantu melakukan hal yang persis sama (pertahankan satu, sebutkan jalurnya).
-   - **Stdlib / Bawaan:** pustaka standar atau fitur bawaan platform sudah menyediakannya; hindari dependensi pihak ketiga untuk tugas yang bisa diselesaikan beberapa baris kode bawaan.
-   - **YAGNI:** *interface* dengan hanya satu implementasi, *factory* dengan hanya satu produk, *wrapper* yang hanya meneruskan pemanggilan fungsi tanpa nilai tambah.
-   - **Gabung (merge):** salinan kode yang hampir serupa dan harus selalu diubah bersamaan.
-   - **Pisah (split):** satu fungsi atau kelas yang melakukan beberapa tugas yang tidak saling berhubungan sehingga sulit dipahami atau diuji. Pisahkan berdasarkan tanggung jawabnya, jangan pernah memisahkan hanya demi mengejar batas jumlah baris kode, dan jangan membuat fungsi bantuan yang hanya bertujuan memangkas panjang fungsi utama.
+1. **Bug:** hasil salah, crash, kasus tepi terlewat (kosong, nol, item terakhir,
+   pembulatan, zona waktu), pemanggil yang tidak cocok dengan nilai kembalian fungsi,
+   aturan yang sama diterapkan berbeda di dua tempat.
+2. **Risiko:** celah keamanan (injeksi, keacakan lemah, secret dalam kode,
+   pengecekan input pengguna yang hilang), kehilangan data (error ditelan diam-diam,
+   urutan penulisan salah, tanpa transaksi).
+3. **Skala:** aman untuk satu pengguna, bermasalah untuk banyak pengguna: race condition
+   check-then-write, pekerjaan yang sama dilakukan setiap proses, memori atau daftar
+   yang terus membesar, satu query per item, kompleksitas O(n^2) pada input besar,
+   state per-proses yang seharusnya dibagi bersama.
+4. **Tes yang hilang:** logika berisiko (percabangan, parser, uang, keamanan,
+   penulisan data) tanpa tes yang gagal ketika logika itu rusak. Satu tes yang bagus,
+   bukan sekadar persentase cakupan (coverage).
+5. **Kecepatan:** perlambatan besar adalah masalah. Peningkatan kecil (pekerjaan
+   berulang di dalam hot loop) adalah saran; beberapa perangkat lunak menghitung
+   setiap milidetik.
+6. **Kerampingan (Lean):** kode yang seharusnya tidak ada atau harus lebih kecil.
+   - delete: kode mati (dead code), opsi/flag/konfigurasi tidak terpakai, fitur spekulatif
+   - reuse: dua helper melakukan hal yang sama (pertahankan satu, sebutkan path-nya)
+   - stdlib / native: pustaka standar atau platform sudah menyediakannya;
+     dependensi yang melakukan hal yang bisa ditangani beberapa baris kode atau platform
+   - yagni: antarmuka dengan satu implementasi, factory dengan satu produk,
+     wrapper yang hanya meneruskan panggilan
+   - merge: kode yang hampir kembar dan harus selalu berubah bersamaan
+   - split: satu fungsi atau kelas melakukan beberapa pekerjaan yang tidak berkaitan,
+     sehingga sulit dibaca atau dites. Pecah berdasarkan tugasnya, jangan pernah
+     berdasarkan jumlah baris, dan jangan menjadi helper yang hanya ada demi
+     memperpendek fungsi.
 
 ## 3. Periksa sebelum melapor
 
-- Setiap temuan harus memiliki kasus nyata: "input atau kondisi ini menghasilkan dampak buruk ini". Tanpa contoh konkret, jangan jadikan temuan.
-- Sebelum mengklaim suatu kode tidak terpakai, cari ke seluruh repositori dengan grep, termasuk di dalam pengujian, fixtures, file konfigurasi, serta referensi string/dinamis.
-- Solusi pintas yang ditandai dengan komentar `shortcut:` (atau `ponytail:`) yang menyebutkan batasannya adalah sebuah keputusan arsitektural yang disengaja, bukan masalah, kecuali beban operasional saat ini sudah melampaui batasan tersebut.
-- Ajukan perbaikan terkecil yang terbukti bekerja. Utamakan solusi yang membuang kode berlebih. Jangan pernah menyarankan penambahan lapisan, kerangka kerja, atau konfigurasi rumit yang tidak dibutuhkan masalah.
-- Hindari perdebatan selera gaya penulisan (*style taste*), hindari kata "pertimbangkan untuk...", dan hindari kekhawatiran yang tidak memiliki dasar teknis.
+- Setiap temuan butuh kasus konkret: "input atau situasi ini menyebabkan hasil
+  salah berikut". Tidak ada kasus konkret, tidak ada temuan.
+- Sebelum menyebut kode tidak terpakai, grep seluruh pohon direktori, termasuk
+  tes, fixture, konfigurasi, serta referensi string atau dinamis.
+- Jalan pintas yang ditandai komentar `shortcut:` (atau `ponytail:` lama) yang
+  menyebutkan batasnya adalah sebuah keputusan, bukan temuan, kecuali beban yang
+  diharapkan sudah melampauinya.
+- Usulkan perbaikan terkecil yang bekerja. Utamakan perbaikan yang menghapus kode.
+  Jangan pernah menambah lapisan, framework, atau konfigurasi yang tidak dibutuhkan masalahnya.
+- Tanpa selera gaya penulisan pribadi, tanpa kata "pertimbangkan", tanpa kekhawatiran samar.
 
-## 4. Format Laporan
+## 4. Output
 
-Gunakan bahasa Indonesia yang sangat lugas: kalimat pendek dan kata-kata yang mudah dimengerti. Jelaskan istilah teknis saat pertama kali digunakan. Pembaca laporan Anda mungkin baru pertama kali melihat repositori ini.
+Bahasa sederhana dan lugas: kalimat pendek, kata-kata sehari-hari. Jelaskan istilah
+teknis saat pertama kali dipakai. Pembaca mungkin belum pernah melihat kode ini.
 
-Awali dengan `Apa yang dilakukan repositori ini:` dalam dua atau tiga kalimat, beserta asumsi beban sistem yang Anda gunakan.
+Mulai dengan `What this repo does:` (atau penjelasan singkat fungsi repo) dalam dua
+atau tiga kalimat, serta beban kerja yang Anda asumsikan.
 
-Kemudian paparkan temuan dalam tiga kelompok, urutkan dari yang paling krusial, dan lewati kelompok yang kosong:
+Lalu kelompokkan temuan dalam tiga grup, paling penting di atas, lewati grup kosong:
 
-- **Wajib diperbaiki (Must fix):** bug, celah keamanan, risiko kehilangan data, kegagalan pada beban kerja normal.
-- **Sebaiknya diperbaiki (Should fix):** kode berisiko tanpa pengujian, kelambatan nyata, duplikasi, fungsi dengan tanggung jawab ganda, kode yang seharusnya tidak ada.
-- **Bagus jika ada (Nice to have):** optimasi kecepatan kecil, penyederhanaan bentuk penulisan kode.
+- **Must fix:** bug, keamanan, kehilangan data, rusak pada beban yang diharapkan.
+- **Should fix:** kode berisiko tanpa tes, kelambatan nyata, duplikasi, fungsi
+  yang mencampur banyak pekerjaan, kode yang seharusnya tidak ada.
+- **Nice to have:** percepatan kecil, bentuk kode yang lebih ringkas.
 
-Beri nomor temuan secara berurutan di seluruh kelompok agar pengguna dapat merujuk dengan mudah, misalnya "perbaiki nomor 2 dan 5". Maksimal 20 temuan; jika ada temuan kecil yang sengaja tidak dimasukkan, sebutkan jumlahnya.
-Setiap temuan harus memiliki keempat elemen berikut, masing-masing dalam satu atau dua kalimat ringkas:
+Beri nomor berurutan lintas semua grup agar pengguna bisa berkata "perbaiki nomor 2 dan 5".
+Maksimal 20 temuan; jika ada temuan kecil yang Anda sisihkan, sebutkan jumlahnya.
+Setiap temuan wajib memiliki keempat bagian berikut, masing-masing satu atau dua kalimat pendek:
 
-2. **Pesanan tercatat pada tanggal yang salah** (`billing/close_day.py:L40-52`)
-   - **Bagian apa ini:** Pada tengah malam, tugas terjadwal ini menutup hari dan menagih semua pesanan pada hari tersebut.
-   - **Masalah:** Waktu "hari ini" diambil dari jam server yang berjalan di UTC. Pesanan yang dibuat pukul 00.30 di Jakarta akan ditagih pada hari sebelumnya.
-   - **Solusi:** Hitung tanggal sekali menggunakan zona waktu operasional toko:
-     `datetime.now(ZoneInfo("Asia/Jakarta")).date()`. Cukup satu baris, tidak ada hal lain yang perlu diubah.
-   - **Dampak jika dilewati:** Pesanan larut malam menampilkan tanggal keliru, dan tim akuntansi harus memperbaikinya secara manual.
+2. **Pesanan masuk ke hari yang salah** (`billing/close_day.py:L40-52`)
+   - **Apa ini:** Saat tengah malam job ini menutup hari dan menagih semua pesanan hari itu.
+   - **Masalah:** Job ini mengambil "hari ini" dari jam server yang berjalan di UTC. Pesanan
+     yang masuk pukul 00:30 di Berlin ditagihkan pada hari sebelumnya.
+   - **Perbaikan:** Hitung hari sekali di zona waktu toko:
+     `datetime.now(ZoneInfo("Europe/Berlin")).date()`. Satu baris, tidak ada hal lain yang berubah.
+   - **Jika dilewati:** Pesanan larut malam menampilkan tanggal salah, dan akuntansi memperbaikinya manual.
 
 Akhiri dengan:
 
-- `Keputusan:` satu baris ringkas: kondisi sehat, atau bagian mana yang harus diperbaiki terlebih dahulu.
-- `Potensi perampingan: Mengurangi <N> baris, mengurangi <M> dependensi.` jika ditemukan kode berlebih.
-- `Belum diperiksa:` bagian-bagian kode yang tidak Anda baca atau tidak dapat Anda jalankan.
+- `Verdict:` satu baris: sehat, atau apa yang harus diperbaiki lebih dulu.
+- `Lean: -<N> lines, -<M> dependencies possible.` jika ada temuan kerampingan.
+- `Not checked:` bagian yang tidak Anda baca atau tidak dapat dijalankan.
 
-Jika tidak ada masalah yang ditemukan: `Apa yang dilakukan repositori ini:`, diikuti `Sehat. Tidak ada masalah mendesak untuk diperbaiki.` dan satu baris tentang apa saja yang telah Anda periksa.
+Jika tidak ada temuan: `What this repo does:`, lalu `Healthy. Nothing to fix.` dan
+satu baris tentang apa yang Anda periksa.
 
-Laporan ini bersifat evaluatif sekali jalan dan tidak melakukan perubahan kode langsung.
+Laporan sekali jalan, tidak mengubah kode apa pun.

@@ -1,84 +1,85 @@
 ---
 name: anti-slop-design
-description: >
-  Buat antarmuka frontend tingkat produksi yang khas dan menghindari estetika
-  AI generik. Gunakan saat membuat komponen web, UI game, landing page,
-  dasbor, atau antarmuka visual apa pun. Mencegah sindrom gradien ungu,
-  sudut membulat seragam, dan font bawaan Inter/Roboto.
+description: Buat antarmuka frontend yang berkarakter dan siap produksi serta menghindari estetika AI yang generik. Gunakan saat membangun komponen web, UI game, landing page, dashboard, atau antarmuka web visual apa pun. Mencegah sindrom gradien ungu, sudut membulat seragam, dan font Inter bawaan.
 metadata:
   author: misskim
   version: "1.0"
-  origin: Konsep terinspirasi dari skill frontend-design Anthropic, disesuaikan untuk lingkungan kerja kita
+  origin: Konsep terinspirasi dari skill frontend-design Anthropic, ditulis ulang untuk lingkungan kami
 ---
 
 # Anti-Slop Design
 
-Dalam setiap pekerjaan frontend, larang keras desain klise yang "terlihat seperti buatan AI biasa".
+Di seluruh pekerjaan frontend, mutlak hindari desain klise yang terlihat "seperti buatan AI".
 
 ## Tanda-tanda AI Slop (Dilarang Keras)
 
-- Penggunaan font bawaan: Inter, Roboto, Arial, atau font sistem standar tanpa pertimbangan
-- Gradien ungu (purple gradient) di atas latar belakang putih
-- Sudut membulat (*border-radius*) yang seragam di semua elemen
-- Tata letak yang serba rata tengah (*center-aligned only*)
-- Pola klise: hero section membosankan + 3 kolom fitur yang kaku
-- Bayangan (*box-shadow*) yang identik di setiap kartu
-- Ilustrasi hambar tanpa karakter atau emosi
+- Menggunakan font bawaan Inter/Roboto/Arial/system font secara default
+- Gradien ungu di atas latar belakang putih
+- Sudut membulat (rounded corners) yang seragam di semua elemen
+- Layout yang seluruhnya rata tengah (centered)
+- Hero section klise + 3 kolom fitur yang seragam
+- Bayangan (shadow) yang sama persis di setiap kartu
+- Ilustrasi hambar tanpa karakter/emosi
 
 ## Proses Desain
 
 ### 1. Pahami Konteks
 
-- **Tujuan:** Masalah apa yang diselesaikan oleh antarmuka ini?
-- **Pengguna:** Siapa yang menggunakannya? (Gamer? Pengembang? Pengguna umum?)
-- **Nada (Pilih secara berani — salah satu dari berikut):**
-  - Brutalisme / Minimalis / Retrofuturisme / Organik & Alam
-  - Kemewahan (Luxury) / Ceria & Mainan (Playful) / Editorial / Art Deco
-  - Industrial / Pastel Lembut / Neon 80-an / Minimalis Jepang
-- **Faktor Pembeda:** Satu elemen unik apa yang akan diingat pengguna?
+- **Tujuan:** Masalah apa yang diselesaikan antarmuka ini?
+- **Pengguna:** Siapa yang memakainya? (Gamer? Developer? Pengguna umum?)
+- **Nada (Tone):** Pilih secara ekstrem — salah satu dari berikut:
+  - Brutalisme / Minimal / Retrofuturisme / Organik Alami
+  - Mewah (Luxury) / Mainan (Playful/Toy-like) / Editorial / Art Deco
+  - Industrial / Soft Pastel / Neon 80-an / Minimalis Jepang
+- **Pembeda:** Apa satu elemen unik yang akan diingat pengguna?
 
 ### 2. Prinsip Inti
 
 **Tipografi:**
-- Pilih font yang berkarakter dan menarik (eksplorasi dari Google Fonts)
-- Pasangkan font display (judul) dengan font body (isi teks) yang serasi
-- Gunakan kombinasi font yang berbeda di setiap proyek (jangan mengulang font yang sama terus-menerus)
+
+- Pilih font yang unik dan indah (eksplorasi dari Google Fonts)
+- Pasangkan display font + body font
+- Gunakan kombinasi font yang berbeda setiap kali (dilarang mengulang font yang sama)
 
 **Warna:**
-- Gunakan variabel CSS untuk memastikan konsistensi
-- Tentukan warna dominan + warna aksen yang kuat (jangan membaginya secara rata tanpa hierarki)
-- Eksplorasi palet warna baru di setiap desain
 
-**Gerakan (*Motion*):**
-- Utamakan solusi murni CSS (*CSS-only*) untuk halaman atau komponen tunggal
-- Tampilan bertahap (*staggered reveal*) saat pemuatan halaman memberikan kesan pertama yang kuat
-- Hadirkan interaksi tak terduga namun menyenangkan berbasis hover dan scroll
+- Jaga konsistensi dengan variabel CSS
+- Warna dominan + aksen tegas (jangan dibagi rata secara merata)
+- Gunakan palet warna yang berbeda setiap kali
+
+**Gerakan (Motion):**
+
+- Utamakan CSS-only (jika berupa file HTML tunggal)
+- Staggered reveal saat halaman dimuat adalah kesan pertama yang krusial
+- Interaksi tak terduga berbasis hover/scroll
 
 **Komposisi Ruang:**
-- Gunakan tata letak asimetris, elemen saling bertumpuk (*overlap*), atau alur diagonal
-- Berani memecah keteraturan grid
-- Berikan ruang kosong (*whitespace*) yang lapang atau kepadatan visual yang disengaja
 
-**Latar Belakang & Detail:**
-- Jangan gunakan latar belakang warna polos biasa sebagai default
-- Manfaatkan *gradient mesh*, tekstur *noise*, atau pola geometris halus
-- Bangun kesan kedalaman menggunakan lapisan (*layers*), bayangan realistis, dan transparansi
+- Layout asimetris, elemen bertumpuk (overlap), alur diagonal
+- Elemen yang berani keluar dari garis grid
+- Ruang kosong (whitespace) yang lega atau kepadatan yang disengaja
 
-### 3. Prinsip Khusus UI Game
+**Latar Belakang / Detail:**
 
-Jika membuat antarmuka game atau interaktif:
+- Dilarang memakai latar belakang warna solid polos bawaan
+- Mesh gradien, tekstur noise, pola geometris
+- Layer, bayangan, dan transparansi untuk menghadirkan kedalaman
 
-- **Utamakan Imersi:** UI harus terasa menyatu sebagai bagian dari dunia game
-- **Pemanfaatan Aset:** Gunakan aset gambar, model, atau grafis berkualitas tinggi
-- **Animasi:** Kombinasikan transisi CSS dan `requestAnimationFrame` untuk performa tinggi
-- **Umpan Balik Suara:** Sediakan efek audio saat klik/hover (jika didukung)
-- **Responsif:** Perhatikan batasan lingkungan seperti Telegram Mini App (area aman WebView / *safe-area*)
+### 3. Prinsip Khusus UI Aplikasi Web & Mobile-First
+
+Saat membangun antarmuka produk interaktif atau tampilan mobile-first:
+
+- **Fokus Kecepatan & Kejelasan:** Pengguna harus langsung menangkap hierarki informasi, status, dan aksi utama dalam sekali pandang
+- **Aset Visual Nyata:** Gunakan fotografi asli atau ilustrasi/gambar berkualitas yang konsisten (hindari kotak placeholder generik)
+- **Animasi Ringan:** Utamakan transisi CSS & properti compositor (`transform`, `opacity`) agar tetap mulus 60fps di perangkat mobile maupun desktop
+- **Umpan Balik Jelas:** Berikan respons taktil/visual langsung untuk setiap aksi pengguna (hover, tekan, memuat, sukses, error)
+- **Responsif Satu Tangan:** Pastikan target sentuh >= 44x44px, gunakan `min-h-[100dvh]` dengan `safe-area`, dan letakkan aksi utama agar mudah dijangkau di layar ponsel
 
 ## Daftar Periksa Kualitas
 
-- [ ] Tidak menggunakan font default Inter/Roboto/Arial?
-- [ ] Bebas dari gradien ungu klise buatan AI?
-- [ ] Sudut membulat (*border-radius*) tidak kaku dan seragam di semua komponen?
-- [ ] Tata letak memiliki elemen asimetris atau hierarki yang dinamis?
-- [ ] Font dan warna berbeda dari proyek-proyek sebelumnya?
-- [ ] Hasil akhirnya tidak memicu komentar "apakah ini template buatan AI?"
+- [ ] Apakah tidak menggunakan Inter/Roboto/Arial?
+- [ ] Apakah bebas dari gradien ungu generik?
+- [ ] Apakah tidak semua elemen memakai `border-radius` yang sama?
+- [ ] Apakah ada elemen asimetris dalam layout?
+- [ ] Apakah menggunakan font/warna yang berbeda dari proyek sebelumnya?
+- [ ] Apakah kualitasnya cukup tinggi sehingga tidak ada yang bilang "Ini buatan AI ya?"?

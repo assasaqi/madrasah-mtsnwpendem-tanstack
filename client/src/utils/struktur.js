@@ -1,12 +1,13 @@
 // Menyusun daftar pengurus menjadi kelompok slot bagan struktur organisasi
 function isiSlotBerdasarkanPola(items, definisiSlot, labelEkstra) {
-  const kandidat = definisiSlot.map(({ role, pola }) => ({
-    role,
-    match: items.find((item) => pola.test(item.jabatan || '')) || null
-  }));
+  const usedIds = new Set();
+  const kandidat = definisiSlot.map(({ role, pola }) => {
+    const match = items.find((item) => !usedIds.has(item.id) && pola.test(item.jabatan || '')) || null;
+    if (match) usedIds.add(match.id);
+    return { role, match };
+  });
 
-  const matchedIds = new Set(kandidat.map((entry) => entry.match?.id).filter(Boolean));
-  const sisa = items.filter((item) => !matchedIds.has(item.id));
+  const sisa = items.filter((item) => !usedIds.has(item.id));
 
   const slots = kandidat.map(({ role, match }) => ({
     role,
@@ -32,9 +33,11 @@ export function susunBaganStruktur(items = []) {
       /^kepala$/i.test((i.jabatan || '').trim()) ||
       /kepala\s*sekolah/i.test(i.jabatan || '') ||
       (/kepala/i.test(i.jabatan || '') &&
-        !/tata\s*usaha|tu|perpus|perpustakaan|lab|leb|komputer|ipa/i.test(i.jabatan || ''))
+        !/tata\s*usaha|\btu\b|perpus|perpustakaan|\blab\b|\bleb\b|laboratorium|komputer|ipa|komite/i.test(i.jabatan || ''))
   );
-  const komiteItem = daftar.find((i) => /komite/i.test(i.jabatan || ''));
+  const komiteItem = daftar.find(
+    (i) => i.id !== kamadItem?.id && /komite/i.test(i.jabatan || '')
+  );
 
   const assignedIds = new Set([kamadItem?.id, komiteItem?.id].filter(Boolean));
 
@@ -56,22 +59,22 @@ export function susunBaganStruktur(items = []) {
   );
 
   const tendikSlots = isiSlotBerdasarkanPola(
-    ambilKelompok(/tata\s*usaha|tu|operator|ops|bendahara|tenaga\s*kependidikan|tendik|staf|staff|administrasi|admin/i),
+    ambilKelompok(/tata\s*usaha|\btu\b|operator|\bops\b|bendahara|tenaga\s*kependidikan|tendik|\bstaf\b|\bstaff\b|administrasi|\badmin\b/i),
     [
       { role: 'KEPALA TATA USAHA', pola: /kepala\s*tata\s*usaha|ka\.?\s*tu|kepala\s*tu|ktu/i },
       { role: 'BENDAHARA', pola: /bendahara/i },
-      { role: 'OPERATOR', pola: /operator|ops/i },
-      { role: 'STAF TATA USAHA', pola: /staf|staff|administrasi|admin|tata\s*usaha|tu|tenaga\s*kependidikan/i }
+      { role: 'OPERATOR', pola: /operator|\bops\b/i },
+      { role: 'STAF TATA USAHA', pola: /\bstaf\b|\bstaff\b|administrasi|\badmin\b|tata\s*usaha|\btu\b|tenaga\s*kependidikan/i }
     ],
     'STAF'
   );
 
   const kepalaUnitSlots = isiSlotBerdasarkanPola(
-    ambilKelompok(/perpus|perpustakaan|lab|leb/i),
+    ambilKelompok(/perpus|perpustakaan|\blab\b|\bleb\b|laboratorium/i),
     [
       { role: 'KEPALA PERPUSTAKAAN', pola: /perpus|perpustakaan/i },
       { role: 'KEPALA LAB IPA', pola: /ipa|biologi|fisika|kimia|sains/i },
-      { role: 'KEPALA LAB KOMPUTER', pola: /komputer|komp|tik|multimedia|it/i }
+      { role: 'KEPALA LAB KOMPUTER', pola: /komputer|komp|\btik\b|multimedia|\bit\b/i }
     ],
     'KEPALA UNIT'
   );

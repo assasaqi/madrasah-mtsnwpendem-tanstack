@@ -45,7 +45,7 @@ export default function Navbar({ setSidebarOpen, getPageTitle }) {
       <div className="flex min-w-0 items-center gap-2.5">
         <button
           onClick={() => setSidebarOpen(true)}
-          className="-ml-1 rounded-md p-1.5 text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink lg:hidden"
+          className="-ml-1 inline-flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink lg:hidden"
           aria-label="Buka menu"
         >
           <Menu size={18} />

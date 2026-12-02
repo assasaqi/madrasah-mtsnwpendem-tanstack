@@ -132,7 +132,7 @@ exports.getBeritaDetail = catchAsync(async (req, res) => {
     },
     include: {
       kategori: { select: { id: true, nama: true, slug: true } },
-      author: { select: { id: true, email: true } }
+      author: { select: { id: true, nama: true } }
     }
   });
 

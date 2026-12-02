@@ -101,7 +101,7 @@ export default function MobileNavbar({
             type="button"
             onClick={onClose}
             aria-label="Tutup menu"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line text-ink/75 transition-colors hover:bg-canvas hover:text-ink"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-line text-ink/75 transition-colors hover:bg-canvas hover:text-ink"
           >
             <X size={16} />
           </button>

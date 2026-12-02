@@ -81,6 +81,7 @@ Aplikasi dikelola menggunakan **npm workspace** dari direktori utama (*root*):
 
 | Perintah | Deskripsi |
 |---|---|
+| `npm run dev` | Menjalankan backend server (`5000`) dan client Vite (`5173`) sekaligus |
 | `npm run dev:client` | Menjalankan Vite dev server untuk client di port `5173` |
 | `npm run dev:server` | Menjalankan Express dev server dengan nodemon di port `5000` |
 | `npm run start:server` | Menjalankan Express server produksi |

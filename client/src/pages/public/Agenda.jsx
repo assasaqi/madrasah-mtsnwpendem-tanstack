@@ -74,7 +74,7 @@ function AgendaCard({ item, lewat }) {
   return (
     <article
       role="listitem"
-      className="group flex h-full flex-col justify-between rounded-xl border border-line bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
+      className="group flex h-full flex-col justify-between rounded-xl border border-line bg-paper p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div>
         <div className="flex items-start justify-between gap-3">
@@ -257,7 +257,7 @@ export default function Agenda() {
             <Alert tone="error">{errorMsg}</Alert>
           </div>
         ) : tampil.length > 0 ? (
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div role="list" aria-label="Daftar agenda kegiatan" className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {tampil.map((item) => (
               <AgendaCard key={item.id} item={item} lewat={sudahSelesai(item)} />
             ))}

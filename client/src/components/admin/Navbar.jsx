@@ -5,7 +5,7 @@ import { AuthContext } from '../../context/authContextObject';
 import { getFileUrl } from '../../utils/helpers';
 import { cx } from './uiStyles';
 
-export default function Navbar({ setSidebarOpen, getPageTitle }) {
+export default function Navbar({ sidebarOpen = false, setSidebarOpen, getPageTitle }) {
   const navigate = useNavigate();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -44,11 +44,14 @@ export default function Navbar({ setSidebarOpen, getPageTitle }) {
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-2.5">
         <button
+          type="button"
           onClick={() => setSidebarOpen(true)}
+          aria-expanded={sidebarOpen}
+          aria-controls="admin-sidebar"
           className="-ml-1 inline-flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink lg:hidden"
           aria-label="Buka menu"
         >
-          <Menu size={18} />
+          <Menu size={18} aria-hidden="true" />
         </button>
 
         <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-muted sm:inline">

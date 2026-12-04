@@ -167,7 +167,7 @@ export default function AdminSPMB() {
           <span className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-paper to-transparent sm:hidden" />
         </div>
 
-        <div className="admin-scroll overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Daftar pendaftar SPMB" className="admin-scroll overflow-x-auto">
           <Table>
             <thead>
               <tr>
@@ -213,7 +213,7 @@ export default function AdminSPMB() {
                         </p>
                       </Td>
                       <Td align="right">
-                        <button onClick={() => setSelectedPendaftar(item)} className={buttonClass('ghost', 'sm')}>
+                        <button type="button" onClick={() => setSelectedPendaftar(item)} className={buttonClass('ghost', 'sm')}>
                           <Eye size={13} /> Detail
                         </button>
                       </Td>

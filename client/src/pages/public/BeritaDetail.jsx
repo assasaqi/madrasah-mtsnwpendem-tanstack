@@ -133,7 +133,7 @@ export default function BeritaDetail() {
         <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_320px] lg:items-start">
           <article className="min-w-0">
             {/* Header Artikel */}
-            <header className="border-b border-line pb-6">
+            <header className="pb-4">
               {berita.kategori?.nama && (
                 <span className="inline-block rounded-md bg-[#047857] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-xs">
                   {berita.kategori.nama}
@@ -168,6 +168,8 @@ export default function BeritaDetail() {
                 <img
                   src={gambar}
                   alt={berita.judul}
+                  fetchPriority="high"
+                  decoding="async"
                   className="aspect-[16/9] w-full object-cover"
                 />
                 <figcaption className="border-t border-line bg-paper px-4 py-2.5 text-[11.5px] italic text-muted">
@@ -225,6 +227,8 @@ export default function BeritaDetail() {
                             <img
                               src={thumb}
                               alt={item.judul}
+                              loading="lazy"
+                              decoding="async"
                               className="h-16 w-20 shrink-0 rounded-lg border border-line object-cover transition-transform group-hover:scale-105"
                             />
                           ) : (

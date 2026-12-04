@@ -342,6 +342,7 @@ export default function SPMBForm() {
               <button
                 key={langkah.id}
                 type="button"
+                aria-current={aktif ? 'step' : undefined}
                 onClick={() => {
                   setError('');
                   setCurrentStep(langkah.id);
@@ -388,6 +389,7 @@ export default function SPMBForm() {
         <Panel>
           <button
             type="button"
+            aria-expanded={openDropdown === 'biodata'}
             onClick={() => toggleDropdown('biodata')}
             className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
           >
@@ -408,7 +410,7 @@ export default function SPMBForm() {
           </button>
 
           {openDropdown === 'biodata' && (
-            <div className="overflow-x-auto border-t border-line">
+            <div tabIndex={0} role="region" aria-label="Ringkasan data pendaftaran" className="overflow-x-auto border-t border-line">
               <Table>
                 <thead>
                   <tr>
@@ -458,6 +460,7 @@ export default function SPMBForm() {
                     id="namaLengkap"
                     type="text"
                     name="namaLengkap"
+                    autoComplete="name"
                     value={formData.namaLengkap}
                     onChange={handleChange}
                     disabled={terkunci}
@@ -469,6 +472,7 @@ export default function SPMBForm() {
                   <Input
                     id="nik"
                     type="text"
+                    inputMode="numeric"
                     name="nik"
                     maxLength={16}
                     value={formData.nik}
@@ -482,6 +486,7 @@ export default function SPMBForm() {
                   <Input
                     id="nisn"
                     type="text"
+                    inputMode="numeric"
                     name="nisn"
                     maxLength={10}
                     value={formData.nisn}
@@ -543,6 +548,7 @@ export default function SPMBForm() {
                   <Textarea
                     id="alamat"
                     name="alamat"
+                    autoComplete="street-address"
                     rows={3}
                     value={formData.alamat}
                     onChange={handleChange}
@@ -613,6 +619,8 @@ export default function SPMBForm() {
                   <Input
                     id="noWhatsapp"
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     name="noWhatsapp"
                     value={formData.noWhatsapp}
                     onChange={handleChange}
@@ -624,7 +632,7 @@ export default function SPMBForm() {
             )}
 
             {currentStep === 3 && (
-              <div className="overflow-x-auto rounded-lg border border-line">
+              <div tabIndex={0} role="region" aria-label="Daftar berkas persyaratan SPMB" className="overflow-x-auto rounded-lg border border-line">
                 <Table>
                   <thead>
                     <tr>

@@ -370,18 +370,24 @@ export default function RichTextEditor({
         <div className="flex flex-wrap items-center gap-2 border-b border-line bg-[#f1f5f9] px-3 py-2">
           <input
             type="url"
+            inputMode="url"
+            aria-label="URL tautan"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
+                if (e.nativeEvent?.isComposing || e.keyCode === 229) return;
                 applyLink();
               } else if (e.key === 'Escape') {
                 setLinkOpen(false);
               }
             }}
             placeholder="https://contoh.sch.id"
-            className="min-w-[180px] flex-1 rounded border border-line bg-paper px-2.5 py-1 text-[12px] text-ink outline-none focus:border-brand"
+            className="min-w-[180px] flex-1 rounded border border-line bg-paper px-2.5 py-1 text-[12px] text-ink outline-none focus:border-brand focus-visible:ring-2 focus-visible:ring-brand/20"
           />
           <button
             type="button"

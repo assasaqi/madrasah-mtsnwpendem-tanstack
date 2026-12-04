@@ -129,7 +129,7 @@ export default function DetailPengumuman() {
 
         {/* Konten Pengumuman Resmi */}
         <article className="mt-6 rounded-2xl border border-line bg-paper p-6 shadow-xs sm:p-9">
-          <header className="border-b border-line pb-6">
+          <header className="pb-4">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-[#047857] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-xs">
               <Megaphone size={12} /> Surat Edaran Resmi
             </span>

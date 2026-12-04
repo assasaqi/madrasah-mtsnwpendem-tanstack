@@ -107,7 +107,7 @@ export default function ResetPassword() {
       ) : (
         <>
           {error && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-red-900">
+            <div role="alert" aria-live="assertive" className="mb-4 flex items-start gap-2.5 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-red-900">
               <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" />
               <span>{error}</span>
             </div>
@@ -125,6 +125,7 @@ export default function ResetPassword() {
                 required
                 minLength={6}
                 autoComplete="new-password"
+                enterKeyHint="next"
                 value={password}
                 onChange={(e) => {
                   setError('');
@@ -135,6 +136,7 @@ export default function ResetPassword() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
+                    aria-pressed={showPassword}
                     aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                     className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink cursor-pointer"
                   >
@@ -153,6 +155,7 @@ export default function ResetPassword() {
               icon={Lock}
               required
               autoComplete="new-password"
+              enterKeyHint="done"
               value={confirmPassword}
               onChange={(e) => {
                 setError('');

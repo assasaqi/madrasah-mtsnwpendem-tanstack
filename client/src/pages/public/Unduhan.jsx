@@ -153,9 +153,9 @@ export default function Unduhan() {
       <div className="mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8">
         {/* Judul Bagian Pusat Unduhan */}
         <div className="flex items-center justify-between pb-2">
-          <h2 className="text-[19px] font-bold text-ink sm:text-[22px]">
+          <h1 className="text-[19px] font-bold text-ink sm:text-[22px]">
             Pusat Unduhan
-          </h2>
+          </h1>
           {tersaring.length > 0 && (
             <span className="text-[11.5px] sm:text-[12.5px] text-muted font-medium">
               {tersaring.length} Dokumen
@@ -182,16 +182,19 @@ export default function Unduhan() {
             ))}
           </div>
 
-          <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3.5 py-2 sm:w-72">
-            <Search size={14} className="shrink-0 text-muted" />
-            <input
-              type="search"
-              value={pencarian}
-              onChange={(event) => setPencarian(event.target.value)}
-              placeholder="Cari nama berkas dokumen..."
-              className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-muted/70"
-            />
-          </label>
+          <search className="block w-full sm:w-72">
+            <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3.5 py-2 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+              <Search size={14} aria-hidden="true" className="shrink-0 text-muted" />
+              <input
+                type="search"
+                value={pencarian}
+                onChange={(event) => setPencarian(event.target.value)}
+                aria-label="Cari nama berkas dokumen"
+                placeholder="Cari nama berkas dokumen..."
+                className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-muted/70"
+              />
+            </label>
+          </search>
         </div>
 
         {/* Daftar Dokumen */}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { ChevronDown, X, ExternalLink } from 'lucide-react';
 import { getFileUrl } from '../../utils/helpers';
@@ -12,6 +12,7 @@ export default function MobileNavbar({
 }) {
   const location = useLocation();
   const [activeSubmenu, setActiveSubmenu] = useState(null);
+  const closeButtonRef = useRef(null);
 
   // Helper pemeriksa status aktif rute
   const isPathActive = (to, exact = false) => {
@@ -33,20 +34,25 @@ export default function MobileNavbar({
     return item.children.some((child) => isPathActive(child.to));
   };
 
-  // Kunci scroll halaman saat drawer mobile terbuka & tangani tombol Escape
+  // Kunci scroll halaman, kelola fokus drawer, dan tangani tombol Escape saat terbuka
   useEffect(() => {
     if (!isOpen) return undefined;
 
+    const previousFocus = document.activeElement;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose();
     };
 
     document.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
     };
   }, [isOpen, onClose]);
 
@@ -57,7 +63,7 @@ export default function MobileNavbar({
     <>
       {/* Backdrop overlay gelap dengan efek blur saat drawer terbuka */}
       <div
-        className={`fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs transition-opacity duration-300 motion-reduce:transition-none lg:hidden ${
           isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={onClose}
@@ -66,7 +72,8 @@ export default function MobileNavbar({
 
       {/* Drawer Menu Mobile yang Muncul dari Sisi Kanan Layar */}
       <aside
-        className={`fixed inset-y-0 right-0 z-50 flex w-[285px] max-w-[85vw] flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+        inert={!isOpen}
+        className={`fixed inset-y-0 right-0 z-50 flex w-[285px] max-w-[85vw] flex-col border-l border-line bg-paper shadow-2xl transition-transform duration-300 ease-in-out motion-reduce:transition-none lg:hidden ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
         role="dialog"
@@ -98,6 +105,7 @@ export default function MobileNavbar({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Tutup menu"
@@ -108,7 +116,7 @@ export default function MobileNavbar({
         </div>
 
         {/* Daftar Navigasi Drawer Mobile */}
-        <nav className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 text-[13.5px]">
+        <nav aria-label="Mobile" className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 text-[13.5px]">
           <ul className="space-y-1">
             {menu.map((item) => {
               if (!item.children) {

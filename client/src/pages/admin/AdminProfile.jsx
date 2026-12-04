@@ -203,9 +203,14 @@ export default function AdminProfile() {
                 </div>
               </div>
 
-              <Field label="Email akun" hint="Gunakan email aktif yang Anda pantau.">
+              <Field label="Email akun" htmlFor="profile-email" hint="Gunakan email aktif yang Anda pantau.">
                 <Input
+                  id="profile-email"
+                  name="email"
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   value={profile.email}
                   onChange={(e) => setProfile({ ...profile, email: e.target.value })}
                   placeholder="nama@madrasah.sch.id"
@@ -226,32 +231,41 @@ export default function AdminProfile() {
 
           <form onSubmit={handleSavePassword} className="flex flex-1 flex-col">
             <div className="flex-1 space-y-4 px-4 py-4">
-              <Field label="Password saat ini">
+              <Field label="Password saat ini" htmlFor="profile-current-password">
                 <Input
+                  id="profile-current-password"
+                  name="passwordLama"
                   type="password"
                   value={passwordData.passwordLama}
                   onChange={(e) => setPasswordData({ ...passwordData, passwordLama: e.target.value })}
                   autoComplete="current-password"
+                  enterKeyHint="next"
                 />
               </Field>
 
-              <Field label="Password baru">
+              <Field label="Password baru" htmlFor="profile-new-password">
                 <Input
+                  id="profile-new-password"
+                  name="passwordBaru"
                   type="password"
                   value={passwordData.passwordBaru}
                   onChange={(e) => setPasswordData({ ...passwordData, passwordBaru: e.target.value })}
                   autoComplete="new-password"
+                  enterKeyHint="next"
                 />
               </Field>
 
-              <Field label="Konfirmasi password baru">
+              <Field label="Konfirmasi password baru" htmlFor="profile-confirm-password">
                 <Input
+                  id="profile-confirm-password"
+                  name="konfirmasiPassword"
                   type="password"
                   value={passwordData.konfirmasiPassword}
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, konfirmasiPassword: e.target.value })
                   }
                   autoComplete="new-password"
+                  enterKeyHint="done"
                 />
               </Field>
             </div>

@@ -47,6 +47,8 @@ export default function Footer() {
               <img
                 src={logoSekolah}
                 alt={`Logo ${namaSekolah}`}
+                loading="lazy"
+                decoding="async"
                 className="h-10 w-10 shrink-0 object-contain"
               />
             ) : (

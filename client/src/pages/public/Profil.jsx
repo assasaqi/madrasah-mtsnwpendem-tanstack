@@ -128,7 +128,7 @@ export default function Profil() {
       />
 
       {/* Konten Utama Halaman Profil */}
-      <main className="mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8">
+      <div className="mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8">
         {error && (
           <div className="mb-6">
             <Alert tone="error">Data profil madrasah belum dapat dimuat. Coba muat ulang halaman ini.</Alert>
@@ -475,6 +475,8 @@ export default function Profil() {
                           <img
                             src={gambar}
                             alt={item.nama}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
@@ -503,7 +505,7 @@ export default function Profil() {
             )}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

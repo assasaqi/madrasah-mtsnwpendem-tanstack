@@ -87,7 +87,7 @@ export default function LoginForm({ scope = 'spmb' }) {
   return (
     <>
       {registeredEmail && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-emerald-300 border-l-2 border-l-emerald-600 bg-emerald-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-emerald-950">
+        <div role="status" aria-live="polite" className="mb-4 flex items-start gap-2 rounded-md border border-emerald-300 border-l-2 border-l-emerald-600 bg-emerald-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-emerald-950">
           <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-700" />
           <span>
             Akun <strong className="font-semibold">{registeredEmail}</strong> telah aktif.
@@ -97,14 +97,14 @@ export default function LoginForm({ scope = 'spmb' }) {
       )}
 
       {resetSuccess && (
-        <div className="mb-4 flex items-start gap-2 rounded-md border border-emerald-300 border-l-2 border-l-emerald-600 bg-emerald-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-emerald-950">
+        <div role="status" aria-live="polite" className="mb-4 flex items-start gap-2 rounded-md border border-emerald-300 border-l-2 border-l-emerald-600 bg-emerald-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-emerald-950">
           <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-700" />
           <span>Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda.</span>
         </div>
       )}
 
       {error && (
-        <div className="mb-4 space-y-2 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-red-900">
+        <div role="alert" aria-live="assertive" className="mb-4 space-y-2 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-red-900">
           <div className="flex items-start gap-2.5">
             <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" />
             <span>{error}</span>
@@ -128,10 +128,13 @@ export default function LoginForm({ scope = 'spmb' }) {
           id="email"
           name="email"
           type="email"
+          inputMode="email"
           label="Alamat email"
           icon={Mail}
           required
-          autoComplete="email"
+          autoComplete="username"
+          spellCheck={false}
+          enterKeyHint="next"
           value={credentials.email}
           onChange={handleChange}
           placeholder="nama@email.com"
@@ -154,6 +157,7 @@ export default function LoginForm({ scope = 'spmb' }) {
           icon={Lock}
           required
           autoComplete="current-password"
+          enterKeyHint="done"
           value={credentials.password}
           onChange={handleChange}
           placeholder="••••••••"
@@ -161,6 +165,7 @@ export default function LoginForm({ scope = 'spmb' }) {
             <button
               type="button"
               onClick={() => setShowPassword((open) => !open)}
+              aria-pressed={showPassword}
               aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
               className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink cursor-pointer"
             >

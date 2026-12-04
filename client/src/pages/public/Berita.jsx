@@ -71,9 +71,9 @@ export default function Berita() {
       <div className="mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8">
         {/* Judul Bagian Berita (Sesuai Gaya Halaman Fasilitas) */}
         <div className="flex items-center justify-between pb-2">
-          <h2 className="text-[19px] font-bold text-ink sm:text-[22px]">
+          <h1 className="text-[19px] font-bold text-ink sm:text-[22px]">
             Berita Madrasah
-          </h2>
+          </h1>
           {tersaring.length > 0 && (
             <span className="text-[11.5px] sm:text-[12.5px] text-muted font-medium">
               {tersaring.length} Berita
@@ -100,16 +100,19 @@ export default function Berita() {
             ))}
           </div>
 
-          <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-1.5 sm:w-72 sm:px-3.5 sm:py-2">
-            <Search size={14} className="shrink-0 text-muted" />
-            <input
-              type="search"
-              value={pencarian}
-              onChange={(event) => setPencarian(event.target.value)}
-              placeholder="Cari berita madrasah..."
-              className="w-full bg-transparent text-[11.5px] sm:text-[12.5px] text-ink outline-none placeholder:text-muted/70"
-            />
-          </label>
+          <search className="block w-full sm:w-72">
+            <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-1.5 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15 sm:px-3.5 sm:py-2">
+              <Search size={14} aria-hidden="true" className="shrink-0 text-muted" />
+              <input
+                type="search"
+                value={pencarian}
+                onChange={(event) => setPencarian(event.target.value)}
+                aria-label="Cari berita madrasah"
+                placeholder="Cari berita madrasah..."
+                className="w-full bg-transparent text-[11.5px] sm:text-[12.5px] text-ink outline-none placeholder:text-muted/70"
+              />
+            </label>
+          </search>
         </div>
 
         {/* Kondisi Memuat Berita */}
@@ -127,7 +130,7 @@ export default function Berita() {
             <Alert tone="error">{errorMsg}</Alert>
           </div>
         ) : tersaring.length > 0 ? (
-          <div className="mt-4 sm:mt-6 grid grid-cols-2 gap-2 sm:gap-6 lg:grid-cols-3">
+          <div role="list" aria-label="Daftar berita madrasah" className="mt-4 sm:mt-6 grid grid-cols-2 gap-2 sm:gap-6 lg:grid-cols-3">
             {tersaring.map((item) => (
               <NewsCard key={item.id} item={item} />
             ))}

@@ -16,6 +16,12 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--color-brand);
+    scroll-padding-top: 4.5rem;
+  }
+
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
@@ -23,20 +29,33 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  :where(a[href], button, summary, select, input[type="checkbox"], input[type="radio"], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  /* Mencegah halaman di belakang modal <dialog> ikut tergulir (tanpa body overflow lock) */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(15 23 42 / 0.5);
+    backdrop-filter: blur(2px);
+  }
+
   ::selection {
     background-color: var(--color-brand);
     color: #ffffff;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
   }
 
   input[type="search"]::-webkit-search-cancel-button {
@@ -105,6 +124,12 @@
 
   .public-article p {
     text-align: left;
+    text-wrap: pretty;
+  }
+
+  .public-article li,
+  .public-article blockquote {
+    text-wrap: pretty;
   }
 
   .public-article > * + * {

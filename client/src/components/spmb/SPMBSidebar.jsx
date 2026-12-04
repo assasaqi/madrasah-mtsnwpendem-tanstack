@@ -68,7 +68,7 @@ export default function SPMBSidebar({ sidebarOpen, setSidebarOpen }) {
 
           <div className="mx-5 border-t border-white/10" />
 
-          <nav className="px-3 py-4 text-[12.5px]">
+          <nav aria-label="Portal SPMB" className="px-3 py-4 text-[12.5px]">
             <p className="px-2.5 pb-2 text-[9.5px] font-semibold uppercase tracking-[0.22em] text-slate-500">
               Pendaftaran
             </p>

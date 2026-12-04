@@ -10,7 +10,7 @@ export default function NewsCard({ item, judulTag: Judul = 'h3' }) {
   return (
     <article
       role="listitem"
-      className="group flex h-full flex-col overflow-hidden rounded-lg sm:rounded-xl border border-line bg-paper shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-[0.99] w-full"
+      className="group flex h-full flex-col overflow-hidden rounded-lg sm:rounded-xl border border-line bg-paper shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 w-full"
     >
       {/* Thumbnail Gambar dengan Badge Kategori Khas Kemenag */}
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-canvas">
@@ -18,7 +18,9 @@ export default function NewsCard({ item, judulTag: Judul = 'h3' }) {
           <img
             src={gambar}
             alt={item.judul}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-brand-soft text-brand">

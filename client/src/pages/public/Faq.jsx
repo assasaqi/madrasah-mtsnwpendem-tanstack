@@ -121,16 +121,19 @@ export default function Faq() {
             ))}
           </div>
 
-          <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3.5 py-2 sm:w-72">
-            <Search size={14} className="shrink-0 text-muted" />
-            <input
-              type="search"
-              value={pencarian}
-              onChange={(event) => setPencarian(event.target.value)}
-              placeholder="Cari pertanyaan umum..."
-              className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-muted/70"
-            />
-          </label>
+          <search className="block w-full sm:w-72">
+            <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3.5 py-2 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+              <Search size={14} aria-hidden="true" className="shrink-0 text-muted" />
+              <input
+                type="search"
+                value={pencarian}
+                onChange={(event) => setPencarian(event.target.value)}
+                aria-label="Cari pertanyaan umum"
+                placeholder="Cari pertanyaan umum..."
+                className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-muted/70"
+              />
+            </label>
+          </search>
         </div>
 
         {/* Daftar Akordeon Pertanyaan */}

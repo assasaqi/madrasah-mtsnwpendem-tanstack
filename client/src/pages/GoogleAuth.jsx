@@ -140,7 +140,7 @@ export default function GoogleAuth() {
     <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-10 font-sans text-ink">
       <div className="w-full max-w-sm space-y-6 rounded-2xl border border-line bg-paper p-6 shadow-paper sm:p-8">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-line border-l-2 border-l-rose-500 bg-rose-50/70 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-rose-800">
+          <div role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-lg border border-line border-l-2 border-l-rose-500 bg-rose-50/70 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-rose-800">
             <AlertCircle size={15} className="mt-0.5 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
@@ -243,11 +243,15 @@ export default function GoogleAuth() {
                 </label>
                 <input
                   id="googleInviteCode"
+                  name="inviteCode"
                   type="text"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
                   placeholder="Masukkan kode undangan madrasah"
-                  className="h-10 w-full rounded-lg border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-brand"
+                  className="h-10 w-full rounded-lg border border-line bg-paper px-3 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                 />
               </div>
             )}

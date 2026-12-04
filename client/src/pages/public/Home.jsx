@@ -91,6 +91,8 @@ export default function Home() {
             <img
               src={banner}
               alt={`Banner ${namaSekolah}`}
+              fetchPriority="high"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-top"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/65 to-slate-950/30 sm:from-slate-950/85 sm:via-slate-900/50 sm:to-transparent" />
@@ -132,7 +134,7 @@ export default function Home() {
             <Alert tone="error">{errorMsg}</Alert>
           </div>
         ) : berita.length > 0 ? (
-          <div className="mt-4 sm:mt-6 grid grid-cols-2 gap-2 sm:gap-6 lg:grid-cols-3">
+          <div role="list" aria-label="Berita terbaru" className="mt-4 sm:mt-6 grid grid-cols-2 gap-2 sm:gap-6 lg:grid-cols-3">
             {berita.map((item) => (
               <NewsCard key={item.id} item={item} />
             ))}

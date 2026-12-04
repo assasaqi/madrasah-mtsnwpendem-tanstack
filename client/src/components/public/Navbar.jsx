@@ -121,7 +121,7 @@ export default function Navbar() {
           </Link>
 
           {/* Menu Navigasi Desktop */}
-          <nav ref={desktopNavRef} className="hidden items-center gap-1.5 lg:flex">
+          <nav ref={desktopNavRef} aria-label="Utama" className="hidden items-center gap-1.5 lg:flex">
             {MENU.map((item) => {
               if (!item.children) {
                 const active = isPathActive(item.to, item.to === '/');

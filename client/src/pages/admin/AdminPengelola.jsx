@@ -287,41 +287,57 @@ export default function AdminPengelola() {
         }
       >
         <form id="form-tambah-pengelola" onSubmit={handleCreate} className="space-y-4">
-          <Field label="Nama lengkap" required>
+          <Field label="Nama lengkap" htmlFor="pengelola-nama" required>
             <Input
+              id="pengelola-nama"
+              name="nama"
               required
               minLength={2}
               maxLength={100}
+              autoComplete="name"
+              enterKeyHint="next"
               value={form.nama}
               onChange={(e) => setForm((prev) => ({ ...prev, nama: e.target.value }))}
               placeholder="Contoh: Ahmad Fauzi"
             />
           </Field>
 
-          <Field label="Alamat email" required>
+          <Field label="Alamat email" htmlFor="pengelola-email" required>
             <Input
+              id="pengelola-email"
+              name="email"
               type="email"
+              inputMode="email"
               required
+              autoComplete="username"
+              spellCheck={false}
+              enterKeyHint="next"
               value={form.email}
               onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
               placeholder="nama@email.com"
             />
           </Field>
 
-          <Field label="Kata sandi awal" hint="Minimal 6 karakter." required>
+          <Field label="Kata sandi awal" htmlFor="pengelola-password" hint="Minimal 6 karakter." required>
             <Input
+              id="pengelola-password"
+              name="password"
               type="password"
               required
               minLength={6}
               maxLength={72}
+              autoComplete="new-password"
+              enterKeyHint="done"
               value={form.password}
               onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
               placeholder="Minimal 6 karakter"
             />
           </Field>
 
-          <Field label="Peran pengelola" required>
+          <Field label="Peran pengelola" htmlFor="pengelola-role" required>
             <Select
+              id="pengelola-role"
+              name="role"
               value={form.role}
               onChange={(e) => setForm((prev) => ({ ...prev, role: e.target.value }))}
             >

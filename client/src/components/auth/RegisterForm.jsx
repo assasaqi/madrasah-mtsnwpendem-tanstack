@@ -88,7 +88,7 @@ export default function RegisterForm({ scope = 'spmb' }) {
   return (
     <>
       {error && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-red-900">
+        <div role="alert" aria-live="assertive" className="mb-4 flex items-start gap-2.5 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-red-900">
           <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" />
           <span>{error}</span>
         </div>
@@ -99,10 +99,13 @@ export default function RegisterForm({ scope = 'spmb' }) {
           id="email"
           name="email"
           type="email"
+          inputMode="email"
           label="Alamat email"
           icon={Mail}
           required
-          autoComplete="email"
+          autoComplete="username"
+          spellCheck={false}
+          enterKeyHint="next"
           value={formData.email}
           onChange={handleChange}
           placeholder="nama@email.com"
@@ -117,6 +120,9 @@ export default function RegisterForm({ scope = 'spmb' }) {
             icon={KeyRound}
             required
             autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="next"
             value={formData.inviteCode}
             onChange={handleChange}
             placeholder="Masukkan kode undangan madrasah"
@@ -132,6 +138,7 @@ export default function RegisterForm({ scope = 'spmb' }) {
           required
           minLength={6}
           autoComplete="new-password"
+          enterKeyHint="done"
           value={formData.password}
           onChange={handleChange}
           placeholder="Minimal 6 karakter"
@@ -139,6 +146,7 @@ export default function RegisterForm({ scope = 'spmb' }) {
             <button
               type="button"
               onClick={() => setShowPassword((open) => !open)}
+              aria-pressed={showPassword}
               aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
               className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink cursor-pointer"
             >

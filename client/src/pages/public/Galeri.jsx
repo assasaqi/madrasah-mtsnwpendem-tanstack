@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Search, X, ZoomIn } from 'lucide-react';
 import { galeriService } from '../../services/galeriService';
 import { formatDate, getFileUrl } from '../../utils/helpers';
+import useNativeDialogModal from '../../hooks/useNativeDialogModal';
 import PageHeader from '../../components/public/PageHeader';
 import { Alert } from '../../components/ui';
 
@@ -13,6 +14,9 @@ export default function Galeri() {
   const [aktif, setAktif] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const dialogRef = useRef(null);
+
+  useNativeDialogModal(dialogRef, Boolean(aktif), () => setAktif(null));
 
   useEffect(() => {
     let masihAktif = true;
@@ -39,23 +43,6 @@ export default function Galeri() {
       masihAktif = false;
     };
   }, []);
-
-  // Menutup pratinjau foto dengan tombol Escape
-  useEffect(() => {
-    if (!aktif) return undefined;
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setAktif(null);
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [aktif]);
 
   const kategori = useMemo(() => {
     const daftar = items.map((item) => item.kategori).filter(Boolean);
@@ -88,9 +75,9 @@ export default function Galeri() {
       <div className="mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8">
         {/* Judul Bagian Galeri (Sesuai Gaya Halaman Berita & Fasilitas) */}
         <div className="flex items-center justify-between pb-2">
-          <h2 className="text-[19px] font-bold text-ink sm:text-[22px]">
+          <h1 className="text-[19px] font-bold text-ink sm:text-[22px]">
             Galeri Kegiatan
-          </h2>
+          </h1>
           {tersaring.length > 0 && (
             <span className="text-[11.5px] sm:text-[12.5px] text-muted font-medium">
               {tersaring.length} Foto
@@ -117,16 +104,19 @@ export default function Galeri() {
             ))}
           </div>
 
-          <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-1.5 sm:w-72 sm:px-3.5 sm:py-2">
-            <Search size={14} className="shrink-0 text-muted" />
-            <input
-              type="search"
-              value={pencarian}
-              onChange={(event) => setPencarian(event.target.value)}
-              placeholder="Cari foto kegiatan..."
-              className="w-full bg-transparent text-[11.5px] sm:text-[12.5px] text-ink outline-none placeholder:text-muted/70"
-            />
-          </label>
+          <search className="block w-full sm:w-72">
+            <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-1.5 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15 sm:px-3.5 sm:py-2">
+              <Search size={14} aria-hidden="true" className="shrink-0 text-muted" />
+              <input
+                type="search"
+                value={pencarian}
+                onChange={(event) => setPencarian(event.target.value)}
+                aria-label="Cari foto kegiatan"
+                placeholder="Cari foto kegiatan..."
+                className="w-full bg-transparent text-[11.5px] sm:text-[12.5px] text-ink outline-none placeholder:text-muted/70"
+              />
+            </label>
+          </search>
         </div>
 
         {/* Kondisi Memuat & Data Galeri */}
@@ -160,6 +150,7 @@ export default function Galeri() {
                       alt={item.judul}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                     <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
                       <span className="flex h-7 w-7 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/90 text-brand shadow-md">
@@ -197,51 +188,46 @@ export default function Galeri() {
 
       {/* Modal Pratinjau Foto Penuh */}
       {aktif && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 sm:p-6 backdrop-blur-xs animate-in fade-in-0 duration-200"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialogRef}
+          closedby="any"
           aria-label={aktif.judul}
-          onClick={() => setAktif(null)}
+          className="m-auto max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-paper p-0 text-ink shadow-2xl outline-none open:flex backdrop:bg-black/80 backdrop:backdrop-blur-xs"
         >
-          <div
-            className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-paper shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3 border-b border-line bg-canvas/80 px-5 py-4">
-              <div className="min-w-0">
-                <p className="text-[14.5px] font-bold text-ink truncate">{aktif.judul}</p>
-                <p className="mt-0.5 text-[11.5px] text-muted">
-                  {[aktif.kategori, formatDate(aktif.createdAt, { month: 'long', day: 'numeric', year: 'numeric' })]
-                    .filter(Boolean)
-                    .join(' • ')}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAktif(null)}
-                aria-label="Tutup pratinjau"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-paper text-ink transition-colors hover:bg-canvas"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="max-h-[65vh] overflow-auto bg-black flex items-center justify-center">
-              <img
-                src={getFileUrl(aktif.imageUrl)}
-                alt={aktif.judul}
-                className="max-h-[65vh] w-auto max-w-full object-contain"
-              />
-            </div>
-
-            {aktif.deskripsi && (
-              <p className="border-t border-line bg-paper px-5 py-3.5 text-[12.5px] leading-relaxed text-muted">
-                {aktif.deskripsi}
+          <div className="flex items-start justify-between gap-3 border-b border-line bg-canvas/80 px-5 py-4">
+            <div className="min-w-0">
+              <p className="text-[14.5px] font-bold text-ink truncate">{aktif.judul}</p>
+              <p className="mt-0.5 text-[11.5px] text-muted">
+                {[aktif.kategori, formatDate(aktif.createdAt, { month: 'long', day: 'numeric', year: 'numeric' })]
+                  .filter(Boolean)
+                  .join(' • ')}
               </p>
-            )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setAktif(null)}
+              aria-label="Tutup pratinjau"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-paper text-ink transition-colors hover:bg-canvas"
+            >
+              <X size={16} />
+            </button>
           </div>
-        </div>
+
+          <div className="max-h-[65dvh] overflow-auto bg-black flex items-center justify-center">
+            <img
+              src={getFileUrl(aktif.imageUrl)}
+              alt={aktif.judul}
+              decoding="async"
+              className="max-h-[65dvh] w-auto max-w-full object-contain"
+            />
+          </div>
+
+          {aktif.deskripsi && (
+            <p className="border-t border-line bg-paper px-5 py-3.5 text-[12.5px] leading-relaxed text-muted">
+              {aktif.deskripsi}
+            </p>
+          )}
+        </dialog>
       )}
     </div>
   );

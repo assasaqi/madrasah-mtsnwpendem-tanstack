@@ -246,7 +246,11 @@ export default function KonfirmasiEmail() {
               </label>
               <input
                 id="otpEmail"
+                name="email"
                 type="email"
+                inputMode="email"
+                autoComplete="email"
+                spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
@@ -256,14 +260,14 @@ export default function KonfirmasiEmail() {
           )}
 
           {successMsg && (
-            <div className="flex items-start gap-2 rounded-md border border-emerald-300 border-l-2 border-l-emerald-600 bg-emerald-50 px-3 py-2.5 text-[11.5px] font-medium leading-relaxed text-emerald-950">
+            <div role="status" aria-live="polite" className="flex items-start gap-2 rounded-md border border-emerald-300 border-l-2 border-l-emerald-600 bg-emerald-50 px-3 py-2.5 text-[11.5px] font-medium leading-relaxed text-emerald-950">
               <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-700" />
               <span>{successMsg}</span>
             </div>
           )}
 
           {errorMsg && (
-            <div className="flex items-start gap-2 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3 py-2.5 text-[11.5px] font-medium leading-relaxed text-red-900">
+            <div role="alert" aria-live="assertive" className="flex items-start gap-2 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3 py-2.5 text-[11.5px] font-medium leading-relaxed text-red-900">
               <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" />
               <span>{errorMsg}</span>
             </div>

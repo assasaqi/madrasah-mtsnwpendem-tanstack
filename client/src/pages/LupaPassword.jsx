@@ -58,7 +58,7 @@ export default function LupaPassword() {
     >
       {sent ? (
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-[12px] leading-relaxed text-emerald-950">
+          <div role="status" aria-live="polite" className="flex items-start gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-[12px] leading-relaxed text-emerald-950">
             <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-700" />
             <div>
               <p className="font-bold">Permintaan Terkirim</p>
@@ -76,7 +76,7 @@ export default function LupaPassword() {
       ) : (
         <>
           {error && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-red-900">
+            <div role="alert" aria-live="assertive" className="mb-4 flex items-start gap-2.5 rounded-md border border-red-300 border-l-2 border-l-red-600 bg-red-50 px-3.5 py-2.5 text-[12px] font-medium leading-relaxed text-red-900">
               <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" />
               <span>{error}</span>
             </div>
@@ -87,10 +87,13 @@ export default function LupaPassword() {
               id="email"
               name="email"
               type="email"
+              inputMode="email"
               label="Alamat email terdaftar"
               icon={Mail}
               required
               autoComplete="email"
+              spellCheck={false}
+              enterKeyHint="done"
               value={email}
               onChange={(e) => {
                 setError('');

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   X,
   Search,
@@ -12,6 +12,7 @@ import {
   AlignJustify
 } from 'lucide-react';
 
+import useNativeDialogModal from '../../hooks/useNativeDialogModal';
 import { cx, buttonClass } from './uiStyles';
 
 export function Button({ variant = 'secondary', size = 'md', icon: Icon, className, children, ...props }) {
@@ -49,7 +50,7 @@ export function IconButton({ label, tone = 'default', className, children, ...pr
 
 export function PageHeader({ title, description, actions }) {
   return (
-    <header className="flex flex-col gap-5 border-b border-line pb-6 lg:flex-row lg:items-end lg:justify-between">
+    <header className="flex flex-col gap-5 pb-1 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         <h1 className="text-[25px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink sm:text-[30px]">
           {title}
@@ -103,18 +104,19 @@ export function Toolbar({ children, className }) {
   );
 }
 
-export function SearchInput({ value, onChange, placeholder = 'Cari…', className }) {
+export function SearchInput({ value, onChange, placeholder = 'Cari…', ariaLabel, className }) {
   return (
-    <div className={cx('relative w-full sm:max-w-sm', className)}>
-      <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
+    <search className={cx('relative block w-full sm:max-w-sm', className)}>
+      <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
       <input
         type="search"
         value={value}
         onChange={onChange}
         placeholder={placeholder}
+        aria-label={ariaLabel || placeholder}
         className="h-9 w-full rounded-lg border border-line bg-paper pl-9 pr-3 text-[12.5px] text-ink placeholder:text-[#94a3b8] transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
       />
-    </div>
+    </search>
   );
 }
 
@@ -149,9 +151,10 @@ export function Table({ children, className }) {
   return <table className={cx('w-full border-collapse text-left', className)}>{children}</table>;
 }
 
-export function Th({ children, align = 'left', className }) {
+export function Th({ children, align = 'left', scope = 'col', className }) {
   return (
     <th
+      scope={scope}
       className={cx(
         'whitespace-nowrap border-b border-line bg-[#f8fafc] px-2.5 py-2 text-[8.5px] font-semibold uppercase tracking-[0.12em] text-muted sm:px-4 sm:py-2.5 sm:text-[10px] sm:tracking-[0.14em]',
         align === 'right' && 'text-right',
@@ -407,71 +410,43 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     xl: 'sm:max-w-5xl'
   };
 
-  useEffect(() => {
-    if (!open) return undefined;
-
-    const previousFocus = document.activeElement;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose?.();
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
-    dialogRef.current?.focus();
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-      if (previousFocus && typeof previousFocus.focus === 'function') {
-        previousFocus.focus();
-      }
-    };
-  }, [open, onClose]);
+  useNativeDialogModal(dialogRef, open, onClose);
 
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-[2px] sm:items-center sm:p-6"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose?.();
-      }}
+    <dialog
+      ref={dialogRef}
+      closedby="any"
+      aria-labelledby={titleId}
+      className={cx(
+        'm-auto mb-0 mt-auto max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-paper p-0 text-ink shadow-float outline-none open:flex sm:my-auto sm:rounded-xl',
+        sizes[size] || sizes.md
+      )}
     >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={cx(
-          'flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-paper shadow-float outline-none sm:rounded-xl',
-          sizes[size] || sizes.md
-        )}
-      >
-        <header className="flex items-start justify-between gap-4 border-b border-line px-4 py-4 sm:px-5">
-          <div className="min-w-0">
-            <h2 id={titleId} className="text-[17px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[19px]">{title}</h2>
-            {description && <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{description}</p>}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="-mr-1 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink sm:h-8 sm:w-8"
-            aria-label="Tutup"
-          >
-            <X size={17} />
-          </button>
-        </header>
+      <header className="flex items-start justify-between gap-4 border-b border-line px-4 py-4 sm:px-5">
+        <div className="min-w-0">
+          <h2 id={titleId} className="text-[17px] font-semibold leading-tight tracking-[-0.01em] text-ink sm:text-[19px]">{title}</h2>
+          {description && <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{description}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="-mr-1 -mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-[#f1f5f9] hover:text-ink sm:h-8 sm:w-8"
+          aria-label="Tutup"
+        >
+          <X size={17} />
+        </button>
+      </header>
 
-        <div className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
+      <div className="no-scrollbar flex-1 overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
 
-        {footer && (
-          <footer className="flex flex-col-reverse items-stretch gap-2 border-t border-line bg-[#f8fafc] px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:px-5 [&>*]:w-full sm:[&>*]:w-auto">
-            {footer}
-          </footer>
-        )}
-      </div>
-    </div>
+      {footer && (
+        <footer className="flex flex-col-reverse items-stretch gap-2 border-t border-line bg-[#f8fafc] px-4 py-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:px-5 [&>*]:w-full sm:[&>*]:w-auto">
+          {footer}
+        </footer>
+      )}
+    </dialog>
   );
 }
 

@@ -7,6 +7,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { cx } from './uiStyles';
+import useNativeDialogModal from '../../hooks/useNativeDialogModal';
 
 export default function ImageCropperModal({
   open,
@@ -16,6 +17,7 @@ export default function ImageCropperModal({
   onCrop,
   onClose
 }) {
+  const dialogRef = useRef(null);
   const canvasRef = useRef(null);
   const [loadedState, setLoadedState] = useState({ src: '', img: null });
   const imageObj = open && imageSrc && loadedState.src === imageSrc ? loadedState.img : null;
@@ -26,17 +28,7 @@ export default function ImageCropperModal({
   const [processing, setProcessing] = useState(false);
   const rotation = 0; // Rotasi derajat dinonaktifkan sesuai kebutuhan
 
-  // Tutup modal dengan tombol Escape
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !processing) {
-        onClose?.();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, processing, onClose]);
+  useNativeDialogModal(dialogRef, open, onClose, { disabled: processing });
 
   // Muat gambar ke objek Image HTML saat URL berubah
   useEffect(() => {
@@ -368,106 +360,108 @@ export default function ImageCropperModal({
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-xs animate-in fade-in-0 duration-200"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !processing) onClose?.();
-      }}
+    <dialog
+      ref={dialogRef}
+      closedby={processing ? 'none' : 'any'}
+      aria-label="Potong gambar"
+      className="m-auto w-full max-w-lg overflow-hidden rounded-2xl border-0 bg-[#0f172a] p-0 shadow-2xl select-none touch-none outline-none open:flex items-center justify-center h-[320px] sm:h-[380px] backdrop:bg-black/75 backdrop:backdrop-blur-xs"
     >
-      {/* Area Interaktif Canvas (Foto) - Tanpa Bingkai Card */}
-      <div className="relative flex items-center justify-center bg-[#0f172a] overflow-hidden rounded-2xl shadow-2xl select-none touch-none w-full max-w-lg h-[320px] sm:h-[380px]">
-        <canvas
-          ref={canvasRef}
-          width={500}
-          height={380}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleMouseUp}
-          className={cx(
-            'max-w-full max-h-full cursor-grab transition-transform duration-75',
-            isDragging && 'cursor-grabbing'
-          )}
-        />
-
-        {/* Tombol Tutup (X) di dalam foto (pojok kanan atas) */}
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={processing}
-          className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white/90 hover:bg-black/80 hover:text-white backdrop-blur-xs transition-colors cursor-pointer disabled:opacity-50 shadow-md border border-white/10"
-          title="Tutup"
-        >
-          <X size={16} />
-        </button>
-
-        {/* Indikator Loading sederhana: icon berputar di tengah saat simpan/potong gambar */}
-        {processing && (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-[2px]">
-            <Loader2 className="w-10 h-10 text-white animate-spin" />
-          </div>
+      <canvas
+        ref={canvasRef}
+        width={500}
+        height={380}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleMouseUp}
+        className={cx(
+          'max-w-full max-h-full cursor-grab transition-transform duration-75',
+          isDragging && 'cursor-grabbing'
         )}
+      />
 
-        {/* Bar Bawah di Dalam Foto: Zoom di Kiri, Tombol Potong di Kanan */}
-        <div className="absolute bottom-3 inset-x-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-          {/* Kontrol Zoom (di dalam foto) */}
-          <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-black/65 text-white backdrop-blur-xs shadow-md border border-white/10">
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.max(0.6, parseFloat((z - 0.1).toFixed(2))))}
-              disabled={processing}
-              title="Perkecil zoom"
-              className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer disabled:opacity-40"
-            >
-              <ZoomOut size={14} />
-            </button>
+      {/* Tombol Tutup (X) di dalam foto (pojok kanan atas) */}
+      <button
+        type="button"
+        onClick={onClose}
+        disabled={processing}
+        aria-label="Tutup"
+        className="absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white/90 hover:bg-black/80 hover:text-white backdrop-blur-xs transition-colors cursor-pointer disabled:opacity-50 shadow-md border border-white/10"
+        title="Tutup"
+      >
+        <X size={16} />
+      </button>
 
-            <input
-              type="range"
-              min="0.6"
-              max="3"
-              step="0.05"
-              value={zoom}
-              disabled={processing}
-              onChange={(e) => setZoom(parseFloat(e.target.value))}
-              className="w-16 sm:w-24 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer accent-white"
-            />
+      {/* Indikator Loading sederhana: icon berputar di tengah saat simpan/potong gambar */}
+      {processing && (
+        <div role="status" aria-live="polite" aria-label="Memproses gambar" className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-[2px]">
+          <Loader2 className="w-10 h-10 text-white animate-spin" />
+        </div>
+      )}
 
-            <button
-              type="button"
-              onClick={() => setZoom((z) => Math.min(3, parseFloat((z + 0.1).toFixed(2))))}
-              disabled={processing}
-              title="Perbesar zoom"
-              className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer disabled:opacity-40"
-            >
-              <ZoomIn size={14} />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={processing}
-              title="Reset zoom & posisi"
-              className="p-1 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors cursor-pointer disabled:opacity-40 ml-0.5"
-            >
-              <RefreshCw size={12} />
-            </button>
-          </div>
-
-          {/* Tombol Potong (di dalam foto) */}
+      {/* Bar Bawah di Dalam Foto: Zoom di Kiri, Tombol Potong di Kanan */}
+      <div className="absolute bottom-3 inset-x-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+        {/* Kontrol Zoom (di dalam foto) */}
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-black/65 text-white backdrop-blur-xs shadow-md border border-white/10">
           <button
             type="button"
-            onClick={handleApplyCrop}
-            disabled={processing || !imageObj}
-            className="pointer-events-auto px-4 sm:px-5 py-2 text-[12.5px] font-bold rounded-full bg-brand text-white hover:bg-[#065f46] transition-colors cursor-pointer disabled:opacity-50 shadow-lg border border-white/15 flex items-center gap-1.5"
+            onClick={() => setZoom((z) => Math.max(0.6, parseFloat((z - 0.1).toFixed(2))))}
+            disabled={processing}
+            aria-label="Perkecil zoom"
+            title="Perkecil zoom"
+            className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer disabled:opacity-40"
           >
-            Potong
+            <ZoomOut size={14} />
+          </button>
+
+          <input
+            type="range"
+            min="0.6"
+            max="3"
+            step="0.05"
+            value={zoom}
+            disabled={processing}
+            aria-label="Tingkat zoom"
+            onChange={(e) => setZoom(parseFloat(e.target.value))}
+            className="w-16 sm:w-24 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer accent-white"
+          />
+
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(3, parseFloat((z + 0.1).toFixed(2))))}
+            disabled={processing}
+            aria-label="Perbesar zoom"
+            title="Perbesar zoom"
+            className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer disabled:opacity-40"
+          >
+            <ZoomIn size={14} />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={processing}
+            aria-label="Reset zoom & posisi"
+            title="Reset zoom & posisi"
+            className="p-1 rounded-full text-white/70 hover:text-white hover:bg-white/15 transition-colors cursor-pointer disabled:opacity-40 ml-0.5"
+          >
+            <RefreshCw size={12} />
           </button>
         </div>
+
+        {/* Tombol Potong (di dalam foto) */}
+        <button
+          type="button"
+          onClick={handleApplyCrop}
+          disabled={processing || !imageObj}
+          className="pointer-events-auto px-4 sm:px-5 py-2 text-[12.5px] font-bold rounded-full bg-brand text-white hover:bg-[#065f46] transition-colors cursor-pointer disabled:opacity-50 shadow-lg border border-white/15 flex items-center gap-1.5"
+        >
+          Potong
+        </button>
       </div>
-    </div>
+    </dialog>
   );
 }

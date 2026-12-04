@@ -21,14 +21,16 @@ function PrestasiCard({ item }) {
   return (
     <article
       role="listitem"
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-paper shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-[0.99]"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-paper shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-canvas">
         {gambar ? (
           <img
             src={gambar}
             alt={item.judul}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-soft to-canvas text-brand">
@@ -170,16 +172,19 @@ export default function Prestasi() {
             ))}
           </div>
 
-          <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3.5 py-2 sm:w-72">
-            <Search size={14} className="shrink-0 text-muted" />
-            <input
-              type="search"
-              value={pencarian}
-              onChange={(event) => setPencarian(event.target.value)}
-              placeholder="Cari prestasi atau nama siswa..."
-              className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-muted/70"
-            />
-          </label>
+          <search className="block w-full sm:w-72">
+            <label className="flex w-full items-center gap-2 rounded-lg border border-line bg-canvas px-3.5 py-2 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+              <Search size={14} aria-hidden="true" className="shrink-0 text-muted" />
+              <input
+                type="search"
+                value={pencarian}
+                onChange={(event) => setPencarian(event.target.value)}
+                aria-label="Cari prestasi atau nama siswa"
+                placeholder="Cari prestasi atau nama siswa..."
+                className="w-full bg-transparent text-[12.5px] text-ink outline-none placeholder:text-muted/70"
+              />
+            </label>
+          </search>
         </div>
 
         {/* Kondisi Data Prestasi */}
@@ -202,7 +207,7 @@ export default function Prestasi() {
               Menampilkan <strong className="text-ink">{tersaring.length}</strong> capaian prestasi
             </p>
 
-            <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div role="list" aria-label="Daftar prestasi siswa" className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {tersaring.map((item) => (
                 <PrestasiCard key={item.id} item={item} />
               ))}
